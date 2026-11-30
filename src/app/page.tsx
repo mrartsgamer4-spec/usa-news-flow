@@ -137,14 +137,15 @@ export default async function Home() {
     const articles = rawArticles.length > 0 ? rawArticles : dummyArticles;
     const mainFeature = articles[0];
     const latestNews = articles.slice(1, 6);
-    const breakingNews = articles.slice(0, 3);
+    // Breaking ticker: ONLY the latest 4 news — nothing else loops in
+    const breakingNews = articles.slice(0, 4);
     const topStories = articles.slice(0, 4);
 
     return (
-        <main className="bg-white">
+        <main className="bg-white overflow-x-clip">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10">
 
-                {/* Breaking ticker */}
+                {/* Breaking ticker — latest 4 news only, scrolling */}
                 <div className="bg-gray-900 text-white rounded-lg overflow-hidden flex items-stretch">
                     <span className="bg-[#cc0000] px-4 py-2.5 text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shrink-0">
                         <Flame size={14} /> Breaking

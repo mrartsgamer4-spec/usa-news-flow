@@ -78,6 +78,64 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     };
 }
 
+// Article body: the content stored in D1 is plain text (newlines only, no <p> tags),
+// and HTML collapses newlines — so the whole article used to render as ONE wall of
+// text. This splits it into proper steps: short heading lines become <h2>, the rest
+// becomes spaced paragraphs. If the text has no newlines at all, it is split into
+// ~3-sentence paragraphs so it still reads in steps on mobile.
+type BodyBlock = { type: 'h2' | 'p'; text: string };
+
+function renderArticleBody(content: string): BodyBlock[] | null {
+    if (!content) return null;
+    const text = content
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>/gi, '\n\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length === 0) return null;
+
+    const blocks: BodyBlock[] = [];
+    let current: string[] = [];
+    const flush = () => {
+        if (current.length) {
+            blocks.push({ type: 'p', text: current.join(' ') });
+            current = [];
+        }
+    };
+    lines.forEach((line, i) => {
+        const next = lines[i + 1];
+        // Subheading: short line, no ending punctuation, followed by a long line
+        const isHeading =
+            line.length <= 55 &&
+            !/[.!?:]$/.test(line) &&
+            !!next && next.length > 100;
+        if (isHeading) {
+            flush();
+            blocks.push({ type: 'h2', text: line });
+        } else {
+            current.push(line);
+        }
+    });
+    flush();
+
+    // No newlines in the stored text at all → one giant paragraph: split into steps
+    if (blocks.length === 1 && blocks[0].type === 'p' && blocks[0].text.length > 1200) {
+        const sentences = blocks[0].text.match(/[^.!?]+[.!?]+["']?\s*/g) || [blocks[0].text];
+        const chunks: BodyBlock[] = [];
+        for (let i = 0; i < sentences.length; i += 3) {
+            chunks.push({ type: 'p', text: sentences.slice(i, i + 3).join(' ').trim() });
+        }
+        return chunks;
+    }
+    return blocks;
+}
+
 export default async function SingleArticlePage({ params }: ArticlePageProps) {
     const resolvedParams = await params;
     const article: any = await getArticle(resolvedParams.slug);
@@ -86,8 +144,10 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
         notFound();
     }
 
+    const bodyBlocks = renderArticleBody(article.content || '');
+
     return (
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 overflow-x-clip">
             <div className="space-y-3">
                 <span className="inline-block px-3 py-1 bg-red-100 text-[#cc0000] text-xs font-black uppercase rounded-full tracking-wider">
                     {article.category}
@@ -135,10 +195,20 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
             {/* Adsterra 728x90 Banner — article page, before content */}
             <AdsterraBanner />
 
-            <div
-                className="text-gray-800 leading-relaxed text-base sm:text-lg space-y-4 pt-2"
-                dangerouslySetInnerHTML={{ __html: article.content }}
-            />
+            {/* Article body in steps: spaced paragraphs + real subheadings */}
+            <div className="pt-2">
+                {bodyBlocks?.map((block, i) =>
+                    block.type === 'h2' ? (
+                        <h2 key={i} className="text-xl sm:text-2xl font-black text-gray-900 mt-8 mb-4 leading-snug">
+                            {block.text}
+                        </h2>
+                    ) : (
+                        <p key={i} className="text-gray-800 text-[17px] sm:text-lg leading-[1.9] mb-6">
+                            {block.text}
+                        </p>
+                    )
+                )}
+            </div>
 
             {/* Adsterra Native Banner — article page, after content */}
             <AdsterraNative />

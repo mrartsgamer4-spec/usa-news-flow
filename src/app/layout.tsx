@@ -105,7 +105,10 @@ export default function RootLayout({
                 <JsonLd data={[orgSchema, websiteSchema]} />
 
             </head>
-            <body className="bg-gray-100 text-gray-900 min-h-screen flex flex-col antialiased text-base">
+            {/* overflow-x-clip: stops any wide element (e.g. a 728px ad iframe) from making the
+                page wider than the phone screen — the cause of the half-width zoom-out on mobile.
+                'clip' (not 'hidden') keeps the sticky header working. */}
+            <body className="bg-gray-100 text-gray-900 min-h-screen flex flex-col antialiased text-base overflow-x-clip">
                 {/* Google Analytics (gtag.js) */}
                 <Script
                     src="https://www.googletagmanager.com/gtag/js?id=G-MP01NK9328"
