@@ -7,7 +7,7 @@ import { siteConfig } from '@/lib/siteConfig';
 import { getArticleUrl, getCategoryUrl } from '@/lib/urls';
 import { Clock, User } from 'lucide-react';
 import LiveScore from '@/components/news/LiveScore';
-import { AdsterraBanner, AdsterraNative } from '@/components/ads/AdsterraAds';
+import { AdsterraBanner } from '@/components/ads/AdsterraAds';
 
 interface CategoryPageProps {
     params: Promise<{
@@ -180,9 +180,6 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                         </Link>
                     ))}
                 </div>
-
-                {/* Adsterra Native Banner — category page, below grid */}
-                <AdsterraNative />
 
                 {articles.length === 10 && (
                     <div className="flex justify-center pt-2">

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { siteConfig } from '@/lib/siteConfig';
 import { getManualJobs, getApiJobs, jobExcerpt, timeAgo, Job } from '@/lib/jobs';
 import { Clock, MapPin, Briefcase, Building2, Search, Star } from 'lucide-react';
-import { AdsterraBanner, AdsterraNative } from '@/components/ads/AdsterraAds';
+import { AdsterraBanner } from '@/components/ads/AdsterraAds';
 
 export async function generateMetadata(): Promise<Metadata> {
     return {
@@ -180,9 +180,6 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
                     Remote listings via Remotive — click a job to apply on Remotive.
                 </p>
             </section>
-
-            {/* Adsterra Native Banner — jobs page, below job lists */}
-            <AdsterraNative />
 
             {hasMore && (
                 <div className="flex justify-center pt-2">

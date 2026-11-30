@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { getRequestContext } from '@cloudflare/next-on-pages';
 import { siteConfig } from '@/lib/siteConfig';
 import { Clock, User, Calendar, Tag } from 'lucide-react';
-import { AdsterraBanner, AdsterraNative } from '@/components/ads/AdsterraAds';
+import { AdsterraBanner } from '@/components/ads/AdsterraAds';
 
 interface ArticlePageProps {
     params: Promise<{
@@ -209,9 +209,6 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                     )
                 )}
             </div>
-
-            {/* Adsterra Native Banner — article page, after content */}
-            <AdsterraNative />
 
             {article.tags && (
                 <div className="pt-6 border-t border-gray-200 flex flex-wrap items-center gap-2">

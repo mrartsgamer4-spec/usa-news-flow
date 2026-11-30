@@ -6,6 +6,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { generateOrganizationSchema, generateWebSiteSchema } from '@/lib/seoSchemas';
 import JsonLd from '@/components/seo/JsonLd';
+import { AdsterraNative } from '@/components/ads/AdsterraAds';
 
 export const viewport: Viewport = {
     width: 'device-width',
@@ -95,19 +96,16 @@ export default function RootLayout({
                     strategy="beforeInteractive"
                 />
 
-                {/* Adsterra Social Bar — site-wide */}
-                <Script
-                    data-cfasync="false"
-                    src="https://bancadeltempoidea.org/14/5fce3bc70b03806308cc32d93f3339ad"
-                    strategy="afterInteractive"
-                />
+                {/* Adsterra Social Bar REMOVED (2026-11-30): its wide bottom banner
+                    (~728px) forced the page wider than a phone screen, so the phone
+                    zoomed the site out to half-width. Replaced below by a Native
+                    banner, which is responsive and stays static on mobile. */}
 
                 <JsonLd data={[orgSchema, websiteSchema]} />
 
             </head>
-            {/* overflow-x-clip: stops any wide element (e.g. a 728px ad iframe) from making the
-                page wider than the phone screen — the cause of the half-width zoom-out on mobile.
-                'clip' (not 'hidden') keeps the sticky header working. */}
+            {/* overflow-x-clip: stops any wide element from making the page wider than the
+                phone screen. 'clip' (not 'hidden') keeps the sticky header working. */}
             <body className="bg-gray-100 text-gray-900 min-h-screen flex flex-col antialiased text-base overflow-x-clip">
                 {/* Google Analytics (gtag.js) */}
                 <Script
@@ -126,6 +124,15 @@ export default function RootLayout({
                 <Header />
                 <main className="flex-grow w-full">{children}</main>
                 <Footer />
+                {/* Adsterra Native Banner — bottom of every page, below the footer.
+                    Replaces the Social Bar: native ads are responsive, so this slot
+                    stays static and never breaks the mobile layout. One native unit
+                    = one placement per page, so the per-page natives were removed. */}
+                <div className="bg-white border-t border-gray-200">
+                    <div className="max-w-7xl mx-auto px-4 py-2">
+                        <AdsterraNative />
+                    </div>
+                </div>
             </body>
         </html>
     );

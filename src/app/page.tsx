@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { getPublishedArticles } from '@/lib/newsService';
 import { getArticleUrl, getCategoryUrl } from '@/lib/urls';
 import { Clock, TrendingUp, CloudSun, ArrowRight, Flame } from 'lucide-react';
-import { AdsterraBanner, AdsterraNative } from '@/components/ads/AdsterraAds';
+import { AdsterraBanner } from '@/components/ads/AdsterraAds';
 
 const HOMEPAGE_CATEGORIES = [
     { title: 'Politics', slug: 'politics' },
@@ -330,9 +330,6 @@ export default async function Home() {
                         ))}
                     </div>
                 </section>
-
-                {/* Adsterra Native Banner — home page, below Top Stories */}
-                <AdsterraNative />
 
                 {/* Category sections */}
                 <div className="space-y-12 pt-8 border-t border-gray-100">
