@@ -95,15 +95,19 @@ export default function RootLayout({
                     strategy="beforeInteractive"
                 />
 
-                {/* Adsterra Social Bar REMOVED (2026-11-30): its bottom banner (~728px wide)
-                    was forcing the whole page wider than a phone screen, so the phone zoomed
-                    the site out to half-width. Banner + Native ads stay as they are. */}
+                {/* Adsterra Social Bar — site-wide */}
+                <Script
+                    data-cfasync="false"
+                    src="https://bancadeltempoidea.org/14/5fce3bc70b03806308cc32d93f3339ad"
+                    strategy="afterInteractive"
+                />
 
                 <JsonLd data={[orgSchema, websiteSchema]} />
 
             </head>
-            {/* overflow-x-clip: stops any wide element from making the page wider than the
-                phone screen. 'clip' (not 'hidden') keeps the sticky header working. */}
+            {/* overflow-x-clip: stops any wide element (e.g. a 728px ad iframe) from making the
+                page wider than the phone screen — the cause of the half-width zoom-out on mobile.
+                'clip' (not 'hidden') keeps the sticky header working. */}
             <body className="bg-gray-100 text-gray-900 min-h-screen flex flex-col antialiased text-base overflow-x-clip">
                 {/* Google Analytics (gtag.js) */}
                 <Script
