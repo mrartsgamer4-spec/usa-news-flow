@@ -58,8 +58,21 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({ success: true, article });
         }
 
+        // Pagination — limit/offset প্যারামিটার (ডিফল্ট ১০০, আগের মতোই)
+        const limitParam = parseInt(searchParams.get('limit') || '', 10);
+        const offsetParam = parseInt(searchParams.get('offset') || '', 10);
+        const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 100) : 100;
+        const offset = Number.isFinite(offsetParam) ? Math.max(offsetParam, 0) : 0;
+
+        // মোট নিউজ সংখ্যা ও মোট ভিউজ (dashboard-এর জন্য)
+        const countRow: any = await db.prepare('SELECT COUNT(*) as total FROM articles').first();
+        const viewsRow: any = await db.prepare('SELECT COALESCE(SUM(views), 0) as totalViews FROM articles').first();
+        const total = countRow?.total ?? 0;
+        const totalViews = viewsRow?.totalViews ?? 0;
+
         const { results } = await db
-            .prepare('SELECT * FROM articles ORDER BY created_at DESC LIMIT 100')
+            .prepare('SELECT * FROM articles ORDER BY created_at DESC LIMIT ? OFFSET ?')
+            .bind(limit, offset)
             .all();
 
         const formattedResults = (results || []).map((art: any) => {
@@ -71,7 +84,7 @@ export async function GET(req: NextRequest) {
             };
         });
 
-        return NextResponse.json({ success: true, articles: formattedResults });
+        return NextResponse.json({ success: true, articles: formattedResults, total, totalViews });
     } catch (error: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
@@ -224,9 +237,9 @@ export async function PUT(req: NextRequest) {
 
         await db
             .prepare(`
-                UPDATE articles SET 
-                    title = ?, slug = ?, excerpt = ?, content = ?, 
-                    category = ?, author_name = ?, featured_image = ?, 
+                UPDATE articles SET
+                    title = ?, slug = ?, excerpt = ?, content = ?,
+                    category = ?, author_name = ?, featured_image = ?,
                     image_alt = ?, tags = ?, updated_at = ?
                 WHERE id = ?
             `)

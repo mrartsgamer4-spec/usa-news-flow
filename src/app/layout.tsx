@@ -86,7 +86,7 @@ export default function RootLayout({
 
                 {/* Google AdSense Meta Tag for Instant Verification */}
                 <meta name="google-adsense-account" content="ca-pub-9525301204205101" />
-                
+
                 {/* Google AdSense Script */}
                 <Script
                     async
@@ -95,8 +95,15 @@ export default function RootLayout({
                     strategy="beforeInteractive"
                 />
 
+                {/* Adsterra Social Bar — site-wide */}
+                <Script
+                    data-cfasync="false"
+                    src="https://bancadeltempoidea.org/14/5fce3bc70b03806308cc32d93f3339ad"
+                    strategy="afterInteractive"
+                />
+
                 <JsonLd data={[orgSchema, websiteSchema]} />
-                
+
             </head>
             <body className="bg-gray-100 text-gray-900 min-h-screen flex flex-col antialiased text-base">
                 {/* Google Analytics (gtag.js) */}

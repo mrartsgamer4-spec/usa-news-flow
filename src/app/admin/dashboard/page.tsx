@@ -10,9 +10,14 @@ import {
     Edit, Trash2, XCircle, UploadCloud, Loader2, BarChart2
 } from 'lucide-react';
 
+const PAGE_SIZE = 10;
+
 export default function AdminDashboard() {
     const [articles, setArticles] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [total, setTotal] = useState(0);
+    const [totalViews, setTotalViews] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const [uploadingImage, setUploadingImage] = useState(false);
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -58,20 +63,34 @@ export default function AdminDashboard() {
         }
     };
 
-    // ১০০টির বেশি নিউজ ফ্রেচ করার জন্য লিমিট বাড়িয়ে দেওয়া হয়েছে
-    const fetchArticles = async () => {
-        setLoading(true);
+    // সার্ভার থেকে ১০টা করে নিউজ আনা (pagination — CPU/D1 বাঁচাতে)
+    const loadArticles = async (startOffset: number, append: boolean) => {
+        if (append) setLoadingMore(true);
+        else setLoading(true);
         try {
-            const res = await fetch('/api/news?limit=1000');
+            const res = await fetch(`/api/news?limit=${PAGE_SIZE}&offset=${startOffset}`);
             const data = await res.json();
             if (data.success) {
-                setArticles(data.articles || []);
+                setArticles(append ? [...articles, ...(data.articles || [])] : (data.articles || []));
+                if (typeof data.total === 'number') setTotal(data.total);
+                if (typeof data.totalViews === 'number') setTotalViews(data.totalViews);
             }
         } catch (e) {
             console.error('Failed to load articles', e);
         } finally {
             setLoading(false);
+            setLoadingMore(false);
         }
+    };
+
+    // প্রথম ১০টা লোড করা (রিফ্রেশ / ডিলিট / পাবলিশের পরেও এটাই চলে)
+    const fetchArticles = async () => {
+        await loadArticles(0, false);
+    };
+
+    // Load More — পরের ১০টা যোগ করা
+    const handleLoadMore = async () => {
+        await loadArticles(articles.length, true);
     };
 
     useEffect(() => {
@@ -211,6 +230,7 @@ export default function AdminDashboard() {
     };
 
     const currentSubs = CATEGORY_LIST.find(c => c.name.toLowerCase() === category.toLowerCase())?.subs || [];
+    const hasMore = total > 0 && articles.length < total;
 
     return (
         <div className="min-h-screen bg-gray-100 py-8 px-4 sm:px-6 lg:px-8">
@@ -224,6 +244,15 @@ export default function AdminDashboard() {
                             USA News Flow Editorial Dashboard
                         </h1>
                         <p className="text-xs text-gray-500 font-semibold mt-1">Publish news, assign reporters, manage SEO and track article views.</p>
+                        {/* মোট নিউজ ও মোট ভিউজ */}
+                        <div className="flex flex-wrap items-center gap-2 mt-3">
+                            <span className="text-xs font-bold text-gray-700 bg-gray-100 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                                <BarChart2 size={13} className="text-[#cc0000]" /> Total Articles: {total}
+                            </span>
+                            <span className="text-xs font-bold text-gray-700 bg-blue-50 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                                <Eye size={13} className="text-blue-600" /> Total Views: {totalViews.toLocaleString()}
+                            </span>
+                        </div>
                     </div>
                     <Link
                         href="/"
@@ -426,7 +455,7 @@ export default function AdminDashboard() {
                 <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200">
                     <div className="flex items-center justify-between mb-6 border-b pb-3">
                         <h2 className="text-lg font-black text-gray-900 uppercase">
-                            Published Articles ({articles.length})
+                            Published Articles ({total || articles.length})
                         </h2>
                         <button
                             onClick={fetchArticles}
@@ -442,64 +471,82 @@ export default function AdminDashboard() {
                     ) : articles.length === 0 ? (
                         <div className="text-center py-10 text-gray-400 font-semibold text-sm">No articles published yet.</div>
                     ) : (
-                        <div className="divide-y divide-gray-100">
-                            {articles.map((item) => (
-                                <div key={item.id} className="py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-gray-50 px-3 rounded-xl transition">
-                                    <div className="flex-1 min-w-[280px]">
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <span className="text-[10px] font-black text-[#cc0000] uppercase bg-red-50 px-2 py-0.5 rounded">
-                                                {item.category}
-                                            </span>
-                                            {(item.sub_category || item.subcategory) && (
-                                                <span className="text-[10px] font-black text-gray-600 uppercase bg-gray-100 px-2 py-0.5 rounded">
-                                                    {item.sub_category || item.subcategory}
+                        <>
+                            <div className="divide-y divide-gray-100">
+                                {articles.map((item) => (
+                                    <div key={item.id} className="py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-gray-50 px-3 rounded-xl transition">
+                                        <div className="flex-1 min-w-[280px]">
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <span className="text-[10px] font-black text-[#cc0000] uppercase bg-red-50 px-2 py-0.5 rounded">
+                                                    {item.category}
                                                 </span>
-                                            )}
-                                            {/* লাইভ ভিউ কাউন্ট ব্যাজ */}
-                                            <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded flex items-center gap-1">
-                                                <BarChart2 size={11} /> {item.views || 0} Views
-                                            </span>
+                                                {(item.sub_category || item.subcategory) && (
+                                                    <span className="text-[10px] font-black text-gray-600 uppercase bg-gray-100 px-2 py-0.5 rounded">
+                                                        {item.sub_category || item.subcategory}
+                                                    </span>
+                                                )}
+                                                {/* লাইভ ভিউ কাউন্ট ব্যাজ */}
+                                                <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded flex items-center gap-1">
+                                                    <BarChart2 size={11} /> {item.views || 0} Views
+                                                </span>
+                                            </div>
+                                            <h3 className="font-bold text-sm sm:text-base text-gray-900 leading-snug">
+                                                {item.title}
+                                            </h3>
+                                            <div className="text-xs text-gray-400 mt-1 flex flex-wrap gap-4">
+                                                <span>Author: <strong className="text-gray-700">{item.author_name || item.reporter_name || 'N/A'}</strong></span>
+                                                <span>Date: {new Date(item.created_at || Date.now()).toLocaleDateString()}</span>
+                                                {item.tags && <span>Tags: <em>{item.tags}</em></span>}
+                                            </div>
                                         </div>
-                                        <h3 className="font-bold text-sm sm:text-base text-gray-900 leading-snug">
-                                            {item.title}
-                                        </h3>
-                                        <div className="text-xs text-gray-400 mt-1 flex flex-wrap gap-4">
-                                            <span>Author: <strong className="text-gray-700">{item.author_name || item.reporter_name || 'N/A'}</strong></span>
-                                            <span>Date: {new Date(item.created_at || Date.now()).toLocaleDateString()}</span>
-                                            {item.tags && <span>Tags: <em>{item.tags}</em></span>}
+
+                                        {/* Action Buttons */}
+                                        <div className="flex items-center gap-2">
+                                            <Link
+                                                href={`/news/article/${item.slug}`}
+                                                target="_blank"
+                                                className="p-2 text-blue-600 hover:text-blue-800 border border-blue-100 rounded-lg hover:bg-blue-50 transition"
+                                                title="View Post"
+                                            >
+                                                <Eye size={16} />
+                                            </Link>
+
+                                            <button
+                                                onClick={() => handleEdit(item.id ? item : item)}
+                                                className="p-2 text-emerald-600 hover:text-emerald-800 border border-emerald-100 rounded-lg hover:bg-emerald-50 transition"
+                                                title="Edit News"
+                                            >
+                                                <Edit size={16} />
+                                            </button>
+
+                                            <button
+                                                onClick={() => handleDelete(item.id)}
+                                                className="p-2 text-red-600 hover:text-red-800 border border-red-100 rounded-lg hover:bg-red-50 transition"
+                                                title="Delete News"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
                                         </div>
                                     </div>
+                                ))}
+                            </div>
 
-                                    {/* Action Buttons */}
-                                    <div className="flex items-center gap-2">
-                                        <Link
-                                            href={`/news/article/${item.slug}`}
-                                            target="_blank"
-                                            className="p-2 text-blue-600 hover:text-blue-800 border border-blue-100 rounded-lg hover:bg-blue-50 transition"
-                                            title="View Post"
-                                        >
-                                            <Eye size={16} />
-                                        </Link>
-
-                                        <button
-                                            onClick={() => handleEdit(item.id ? item : item)}
-                                            className="p-2 text-emerald-600 hover:text-emerald-800 border border-emerald-100 rounded-lg hover:bg-emerald-50 transition"
-                                            title="Edit News"
-                                        >
-                                            <Edit size= {16} />
-                                        </button>
-
-                                        <button
-                                            onClick={() => handleDelete(item.id)}
-                                            className="p-2 text-red-600 hover:text-red-800 border border-red-100 rounded-lg hover:bg-red-50 transition"
-                                            title="Delete News"
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
-                                    </div>
+                            {/* Load More — পরের ১০টা নিউজ */}
+                            {hasMore && (
+                                <div className="flex flex-col items-center pt-6 gap-2">
+                                    <button
+                                        onClick={handleLoadMore}
+                                        disabled={loadingMore}
+                                        className="bg-[#cc0000] text-white px-8 py-2.5 rounded-lg font-bold text-sm uppercase tracking-wide hover:bg-[#990000] transition shadow-sm disabled:bg-gray-400"
+                                    >
+                                        {loadingMore ? 'Loading...' : 'Load More'}
+                                    </button>
+                                    <span className="text-xs text-gray-400 font-medium">
+                                        Showing {articles.length} of {total} articles
+                                    </span>
                                 </div>
-                            ))}
-                        </div>
+                            )}
+                        </>
                     )}
                 </div>
 
