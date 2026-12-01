@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation';
 import { getRequestContext } from '@cloudflare/next-on-pages';
 import { siteConfig } from '@/lib/siteConfig';
 import { Clock, User, Calendar, Tag } from 'lucide-react';
-import { AdsterraBanner } from '@/components/ads/AdsterraAds';
 
 interface ArticlePageProps {
     params: Promise<{
@@ -191,9 +190,6 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                     {article.excerpt}
                 </p>
             )}
-
-            {/* Adsterra 728x90 Banner — article page, before content */}
-            <AdsterraBanner />
 
             {/* Article body in steps: spaced paragraphs + real subheadings */}
             <div className="pt-2">

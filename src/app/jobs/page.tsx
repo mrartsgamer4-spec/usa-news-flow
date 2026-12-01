@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { siteConfig } from '@/lib/siteConfig';
 import { getManualJobs, getApiJobs, jobExcerpt, timeAgo, Job } from '@/lib/jobs';
 import { Clock, MapPin, Briefcase, Building2, Search, Star } from 'lucide-react';
-import { AdsterraBanner } from '@/components/ads/AdsterraAds';
 
 export async function generateMetadata(): Promise<Metadata> {
     return {
@@ -142,9 +141,6 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
                     </button>
                 </form>
             </div>
-
-            {/* Adsterra 728x90 Banner — jobs page, below header */}
-            <AdsterraBanner />
 
             {manualJobs.length > 0 && (
                 <section className="space-y-4">

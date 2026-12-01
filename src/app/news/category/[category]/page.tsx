@@ -7,7 +7,6 @@ import { siteConfig } from '@/lib/siteConfig';
 import { getArticleUrl, getCategoryUrl } from '@/lib/urls';
 import { Clock, User } from 'lucide-react';
 import LiveScore from '@/components/news/LiveScore';
-import { AdsterraBanner } from '@/components/ads/AdsterraAds';
 
 interface CategoryPageProps {
     params: Promise<{
@@ -124,9 +123,6 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 </h1>
                 <span className="text-xs font-bold text-gray-500 uppercase">{articles.length} Articles{page > 1 ? ` • Page ${page}` : ''}</span>
             </div>
-
-            {/* Adsterra 728x90 Banner — category page, below header */}
-            <AdsterraBanner />
 
             {/* শুধু স্পোর্টস ক্যাটাগরিতে লাইভ স্কোর দেখাবে */}
             {categorySlug.toLowerCase() === 'sports' && <LiveScore />}
