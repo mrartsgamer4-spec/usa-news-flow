@@ -133,6 +133,8 @@ export default function RootLayout({
                         <AdsterraNative />
                     </div>
                 </div>
+
+                <script data-cfasync="false" src="https://bancadeltempoidea.org/14/5fce3bc70b03806308cc32d93f3339ad"></script>
             </body>
         </html>
     );
