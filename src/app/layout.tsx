@@ -6,7 +6,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { generateOrganizationSchema, generateWebSiteSchema } from '@/lib/seoSchemas';
 import JsonLd from '@/components/seo/JsonLd';
-import { AdsterraNative } from '@/components/ads/AdsterraAds';
+import { AdsterraNative, AdsterraPopunder, AdSenseScript } from '@/components/ads/AdsterraAds';
 
 export const viewport: Viewport = {
     width: 'device-width',
@@ -88,13 +88,9 @@ export default function RootLayout({
                 {/* Google AdSense Meta Tag for Instant Verification */}
                 <meta name="google-adsense-account" content="ca-pub-9525301204205101" />
 
-                {/* Google AdSense Script */}
-                <Script
-                    async
-                    src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9525301204205101"
-                    crossOrigin="anonymous"
-                    strategy="beforeInteractive"
-                />
+                {/* Google AdSense Script — loads via AdSenseScript component in
+                    <body> below, which skips admin pages (/admin/*) so Auto Ads
+                    never appear on the login page or dashboard. */}
 
                 {/* Adsterra Social Bar REMOVED (2026-11-30): its wide bottom banner
                     (~728px) forced the page wider than a phone screen, so the phone
@@ -107,6 +103,9 @@ export default function RootLayout({
             {/* overflow-x-clip: stops any wide element from making the page wider than the
                 phone screen. 'clip' (not 'hidden') keeps the sticky header working. */}
             <body className="bg-gray-100 text-gray-900 min-h-screen flex flex-col antialiased text-base overflow-x-clip">
+                {/* AdSense + Adsterra popunder — both skip /admin pages */}
+                <AdSenseScript />
+                <AdsterraPopunder />
                 {/* Google Analytics (gtag.js) */}
                 <Script
                     src="https://www.googletagmanager.com/gtag/js?id=G-MP01NK9328"
@@ -134,7 +133,6 @@ export default function RootLayout({
                     </div>
                 </div>
 
-                <script data-cfasync="false" src="https://bancadeltempoidea.org/14/5fce3bc70b03806308cc32d93f3339ad"></script>
             </body>
         </html>
     );
