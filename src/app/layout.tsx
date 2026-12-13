@@ -6,7 +6,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { generateOrganizationSchema, generateWebSiteSchema } from '@/lib/seoSchemas';
 import JsonLd from '@/components/seo/JsonLd';
-import { AdsterraNative, AdsterraPopunder, AdSenseScript } from '@/components/ads/AdsterraAds';
+import { AdsterraNative, AdSenseScript } from '@/components/ads/AdsterraAds';
 
 export const viewport: Viewport = {
     width: 'device-width',
@@ -103,9 +103,8 @@ export default function RootLayout({
             {/* overflow-x-clip: stops any wide element from making the page wider than the
                 phone screen. 'clip' (not 'hidden') keeps the sticky header working. */}
             <body className="bg-gray-100 text-gray-900 min-h-screen flex flex-col antialiased text-base overflow-x-clip">
-                {/* AdSense + Adsterra popunder — both skip /admin pages */}
+                {/* AdSense — skips /admin pages. Adsterra popunder REMOVED (2026-12-13): it opened ads in a new tab on click and drove visitors away; native/banner ads remain. */}
                 <AdSenseScript />
-                <AdsterraPopunder />
                 {/* Google Analytics (gtag.js) */}
                 <Script
                     src="https://www.googletagmanager.com/gtag/js?id=G-MP01NK9328"

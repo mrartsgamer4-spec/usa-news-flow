@@ -26,18 +26,8 @@ export function AdSenseScript() {
     );
 }
 
-// Adsterra popunder — skipped on admin pages.
-export function AdsterraPopunder() {
-    const isAdmin = useIsAdminPage();
-    if (isAdmin) return null;
-    return (
-        <Script
-            data-cfasync="false"
-            src="https://bancadeltempoidea.org/14/5fce3bc70b03806308cc32d93f3339ad"
-            strategy="afterInteractive"
-        />
-    );
-}
+// Adsterra popunder REMOVED (2026-12-13): opened ads in a new tab on click,
+// which drove visitors away and hurt user experience. Native/banner remain.
 
 // Adsterra 728x90 Banner — ad shows where <AdsterraBanner /> is placed
 // Mobile fix: the 728px-wide iframe was wider than a phone screen and forced the
