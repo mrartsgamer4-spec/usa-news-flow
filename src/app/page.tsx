@@ -9,7 +9,7 @@ const HOMEPAGE_CATEGORIES = [
     { title: 'U.S. News', slug: 'us-news' },
     { title: 'World', slug: 'world' },
     { title: 'Business', slug: 'business' },
-    { title: 'Tech', slug: 'tech' },
+    { title: 'Tech', slug: 'technology' },
     { title: 'Entertainment', slug: 'entertainment' },
     { title: 'Sports', slug: 'sports' },
     { title: 'Politics', slug: 'politics' },
@@ -69,7 +69,7 @@ function Card({ item }: { item: any }) {
 }
 
 export default async function Home() {
-    const articles = (await getPublishedArticles()) || [];
+    const articles: any[] = (await getPublishedArticles()) || [];
     const weather = await getWeatherF();
     const mainFeature = articles[0];
     const latestNews = articles.slice(1, 5);
@@ -159,9 +159,9 @@ export default async function Home() {
                         {HOMEPAGE_CATEGORIES.map((cat) => {
                             const catArticles = articles.filter((a: any) => {
                                 const rawCat = (getCatName(a.category) || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                                const normalized = rawCat === 'tech' ? 'technology' : rawCat;
                                 const target = cat.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-                                const alt = cat.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-                                return rawCat.includes(target) || target.includes(rawCat) || rawCat.includes(alt) || alt.includes(rawCat);
+                                return normalized === target;
                             }).slice(0, 4);
                             if (catArticles.length === 0) return null;
                             return (
