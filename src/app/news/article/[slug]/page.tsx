@@ -13,7 +13,7 @@ interface ArticlePageProps {
     }>;
 }
 
-async function getArticle(slug: string) {
+async function getArticle(slug: string, countView = false) {
     try {
         let db: any = null;
         try {
@@ -33,6 +33,16 @@ async function getArticle(slug: string) {
             LIMIT 1
         `);
         const article = await stmt.bind(rawSlug, decodedSlug, decodedSlug).first();
+        if (article && countView) {
+            // Count this visit: views were never incremented anywhere, so new
+            // posts stayed at 0 in the admin dashboard.
+            try {
+                await db
+                    .prepare('UPDATE articles SET views = COALESCE(views, 0) + 1 WHERE id = ?')
+                    .bind(article.id)
+                    .run();
+            } catch (e) { }
+        }
         return article || null;
     } catch (e) {
         console.error('Error fetching single article from D1:', e);
@@ -82,19 +92,34 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 // text. This splits it into proper steps: short heading lines become <h2>, the rest
 // becomes spaced paragraphs. If the text has no newlines at all, it is split into
 // ~3-sentence paragraphs so it still reads in steps on mobile.
-type BodyBlock = { type: 'h2' | 'p'; text: string };
+// Images: <img src="..."> tags pasted in the admin panel are kept as image blocks
+// (only the src/alt are read, every other tag is still stripped for safety).
+type BodyBlock = { type: 'h2' | 'p' | 'img'; text: string; alt?: string };
 
 function renderArticleBody(content: string): BodyBlock[] | null {
     if (!content) return null;
-    const text = content
+
+    // Pull <img> tags out first and mark their position, so the tag-stripping
+    // below does not delete them. Only http(s) image URLs are kept.
+    const images: { src: string; alt: string }[] = [];
+    const withMarkers = content.replace(/<img\b[^>]*>/gi, (tag) => {
+        const srcMatch = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+        const altMatch = tag.match(/\balt\s*=\s*["']([^"']*)["']/i);
+        const src = srcMatch ? srcMatch[1].trim() : '';
+        if (!/^https?:\/\//i.test(src)) return '\n';
+        images.push({ src, alt: altMatch ? altMatch[1].trim() : '' });
+        return `\n[[IMG_${images.length - 1}]]\n`;
+    });
+
+    const text = withMarkers
         .replace(/<br\s*\/?>/gi, '\n')
         .replace(/<\/p>/gi, '\n\n')
         .replace(/<[^>]*>/g, '')
         .replace(/&nbsp;/gi, ' ')
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&quot;/g, '"')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
         .replace(/&#39;/g, "'");
     const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     if (lines.length === 0) return null;
@@ -108,6 +133,13 @@ function renderArticleBody(content: string): BodyBlock[] | null {
         }
     };
     lines.forEach((line, i) => {
+        const imgMatch = line.match(/^\[\[IMG_(\d+)\]\]$/);
+        if (imgMatch) {
+            flush();
+            const img = images[Number(imgMatch[1])];
+            if (img) blocks.push({ type: 'img', text: img.src, alt: img.alt });
+            return;
+        }
         const next = lines[i + 1];
         // Subheading: short line, no ending punctuation, followed by a long line
         const isHeading =
@@ -137,7 +169,7 @@ function renderArticleBody(content: string): BodyBlock[] | null {
 
 export default async function SingleArticlePage({ params }: ArticlePageProps) {
     const resolvedParams = await params;
-    const article: any = await getArticle(resolvedParams.slug);
+    const article: any = await getArticle(resolvedParams.slug, true);
 
     if (!article) {
         notFound();
@@ -191,13 +223,27 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                 </p>
             )}
 
-            {/* Article body in steps: spaced paragraphs + real subheadings */}
+            {/* Article body in steps: spaced paragraphs + real subheadings + inline images */}
             <div className="pt-2">
                 {bodyBlocks?.map((block, i) =>
                     block.type === 'h2' ? (
                         <h2 key={i} className="text-xl sm:text-2xl font-black text-gray-900 mt-8 mb-4 leading-snug">
                             {block.text}
                         </h2>
+                    ) : block.type === 'img' ? (
+                        <figure key={i} className="my-6">
+                            <img
+                                src={block.text}
+                                alt={block.alt || article.title}
+                                loading="lazy"
+                                className="w-full rounded-2xl border border-gray-200"
+                            />
+                            {block.alt && (
+                                <figcaption className="p-2.5 text-xs text-gray-500 italic text-center">
+                                    {block.alt}
+                                </figcaption>
+                            )}
+                        </figure>
                     ) : (
                         <p key={i} className="text-gray-800 text-[17px] sm:text-lg leading-[1.9] mb-6">
                             {block.text}
