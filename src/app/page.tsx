@@ -3,7 +3,7 @@ export const runtime = 'edge';
 import Link from 'next/link';
 import { getPublishedArticles } from '@/lib/newsService';
 import { getArticleUrl, getCategoryUrl } from '@/lib/urls';
-import { Clock, ArrowRight, Flame, ChevronDown } from 'lucide-react';
+import { Clock, ArrowRight, Flame } from 'lucide-react';
 
 const HOMEPAGE_CATEGORIES = [
     { title: 'U.S. News', slug: 'us-news' },
@@ -148,14 +148,8 @@ export default async function Home() {
                     </div>
                 </section>
 
-                {/* See More reveals category sections, 4 news each */}
-                <details className="group/details">
-                    <summary className="list-none cursor-pointer text-center [&::-webkit-details-marker]:hidden">
-                        <span className="inline-flex items-center gap-2 border-2 border-[#cc0000] text-[#cc0000] font-bold text-sm px-8 py-2.5 rounded-full hover:bg-[#cc0000] hover:text-white transition">
-                            See More News <ChevronDown size={16} className="group-open/details:rotate-180 transition" />
-                        </span>
-                    </summary>
-                    <div className="space-y-12 mt-10">
+                {/* Category sections — shown directly, no See More */}
+                <div className="space-y-12">
                         {HOMEPAGE_CATEGORIES.map((cat) => {
                             const catArticles = articles.filter((a: any) => {
                                 const rawCat = (getCatName(a.category) || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -177,7 +171,6 @@ export default async function Home() {
                             );
                         })}
                     </div>
-                </details>
             </div>
         </main>
     );
