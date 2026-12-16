@@ -34,27 +34,6 @@ function getCatName(cat: any): string {
     return 'News';
 }
 
-async function getWeatherF(): Promise<{ tempF: number; icon: string } | null> {
-    try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 5000);
-        const res = await fetch(
-            'https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.0060&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York',
-            { next: { revalidate: 1800 }, signal: controller.signal }
-        );
-        clearTimeout(timeout);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const c = data?.current;
-        if (!c) return null;
-        const code = c.weather_code;
-        const icon = code === 0 ? '☀️' : code <= 2 ? '🌤️' : code === 3 ? '☁️' : code >= 71 && code <= 77 ? '❄️' : code >= 51 ? '🌧️' : '☁️';
-        return { tempF: Math.round(c.temperature_2m), icon };
-    } catch {
-        return null;
-    }
-}
-
 function Card({ item }: { item: any }) {
     return (
         <Link href={getArticleUrl(getCatName(item.category), item.slug)} className="group block">
@@ -70,22 +49,14 @@ function Card({ item }: { item: any }) {
 
 export default async function Home() {
     const articles: any[] = (await getPublishedArticles()) || [];
-    const weather = await getWeatherF();
     const mainFeature = articles[0];
     const latestNews = articles.slice(1, 5);
     const breakingNews = articles.slice(0, 4);
-    const topStories = articles.slice(0, 8);
-    const nyDate = new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const topStories = articles.slice(0, 4);
 
     return (
         <main className="bg-white overflow-x-clip">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-10">
-                {/* Date + New York temperature strip */}
-                <div className="flex items-center justify-between text-xs sm:text-sm text-gray-600 border-b border-gray-200 pb-2.5">
-                    <span className="font-semibold">{nyDate}</span>
-                    <span className="font-semibold">New York {weather ? `${weather.icon} ${weather.tempF}°F` : ''}</span>
-                </div>
-
                 {/* Breaking ticker — latest 4 only */}
                 <div className="bg-gray-900 text-white overflow-hidden flex items-stretch">
                     <span className="bg-[#cc0000] px-4 py-2.5 text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shrink-0"><Flame size={14} /> Breaking</span>
@@ -140,7 +111,7 @@ export default async function Home() {
                     </aside>
                 </section>
 
-                {/* Top Stories — 8 only, CPU-safe */}
+                {/* Top Stories — 4 only, CPU-safe */}
                 <section>
                     <h2 className="text-2xl font-black text-gray-900 border-b-2 border-[#cc0000] pb-2 mb-6">Top Stories</h2>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
