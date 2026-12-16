@@ -36,7 +36,7 @@ function getCatName(cat: any): string {
 
 function Card({ item }: { item: any }) {
     return (
-        <Link href={getArticleUrl(getCatName(item.category), item.slug)} className="group block">
+        <Link prefetch={false} href={getArticleUrl(getCatName(item.category), item.slug)} className="group block">
             <div className="aspect-square sm:aspect-video overflow-hidden bg-gray-100">
                 <img src={item.featured_image || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?w=600&q=80'} alt={item.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             </div>
@@ -80,7 +80,7 @@ export default async function Home() {
                 <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     {mainFeature && (
                         <article className="lg:col-span-8">
-                            <Link href={getArticleUrl(getCatName(mainFeature.category), mainFeature.slug)} className="group block">
+                            <Link prefetch={false} href={getArticleUrl(getCatName(mainFeature.category), mainFeature.slug)} className="group block">
                                 <div className="overflow-hidden bg-gray-100">
                                     <img src={mainFeature.featured_image || 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=1200&q=80'} alt={mainFeature.title} className="w-full aspect-video object-cover group-hover:scale-[1.02] transition duration-500" />
                                 </div>
@@ -133,7 +133,7 @@ export default async function Home() {
                                 <section key={cat.slug}>
                                     <div className="flex items-center justify-between border-b-2 border-[#cc0000] pb-2 mb-6">
                                         <h2 className="text-xl sm:text-2xl font-black text-gray-900">{cat.title}</h2>
-                                        <Link href={getCategoryUrl(cat.slug)} className="text-xs sm:text-sm font-bold text-[#cc0000] hover:underline flex items-center gap-1">View All <ArrowRight size={14} /></Link>
+                                        <Link prefetch={false} href={getCategoryUrl(cat.slug)} className="text-xs sm:text-sm font-bold text-[#cc0000] hover:underline flex items-center gap-1">View All <ArrowRight size={14} /></Link>
                                     </div>
                                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                                         {catArticles.map((article: any) => <Card key={article.id} item={article} />)}
