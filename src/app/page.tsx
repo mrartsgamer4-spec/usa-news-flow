@@ -37,7 +37,7 @@ function getCatName(cat: any): string {
 function Card({ item }: { item: any }) {
     return (
         <Link prefetch={false} href={getArticleUrl(getCatName(item.category), item.slug)} className="group block">
-            <div className="aspect-square sm:aspect-video overflow-hidden bg-gray-100">
+            <div className="aspect-video overflow-hidden bg-gray-100">
                 <img src={item.featured_image || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?w=600&q=80'} alt={item.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             </div>
             <span className="text-[11px] font-black text-[#cc0000] uppercase tracking-wider block mt-2.5">{getCatName(item.category)}</span>
@@ -48,11 +48,12 @@ function Card({ item }: { item: any }) {
 }
 
 export default async function Home() {
-    const articles: any[] = (await getPublishedArticles()) || [];
+    const articles: any[] = (await getPublishedArticles(60)) || [];
     const mainFeature = articles[0];
     const latestNews = articles.slice(1, 5);
     const breakingNews = articles.slice(0, 4);
-    const topStories = articles.slice(0, 4);
+    const topStories = articles.slice(5, 9);
+    const usedIds = new Set(articles.slice(0, 9).map((a: any) => a.id));
 
     return (
         <main className="bg-white overflow-x-clip">
@@ -122,7 +123,7 @@ export default async function Home() {
                 {/* Category sections — shown directly, no See More */}
                 <div className="space-y-12">
                         {HOMEPAGE_CATEGORIES.map((cat) => {
-                            const catArticles = articles.filter((a: any) => {
+                            const catArticles = articles.filter((a: any) => !usedIds.has(a.id)).filter((a: any) => {
                                 const rawCat = (getCatName(a.category) || '').toLowerCase().replace(/[^a-z0-9]/g, '');
                                 const normalized = rawCat === 'tech' ? 'technology' : rawCat;
                                 const target = cat.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
