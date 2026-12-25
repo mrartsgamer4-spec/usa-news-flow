@@ -24,7 +24,7 @@ export async function getPublishedArticles(limit: number = 20): Promise<Article[
         const { results } = await db
             .prepare(`
 
-                SELECT *
+                SELECT id, title, slug, excerpt, category, author_name, featured_image, image_alt, published_at, created_at, updated_at
 
                 FROM articles
 

@@ -59,12 +59,19 @@ const CALCULATOR_ITEMS = [
 export default function Header() {
     const pathname = usePathname();
     const [nyDate, setNyDate] = useState('');
+    const [nyTime, setNyTime] = useState('');
     const [temp, setTemp] = useState<string>('');
     const [mobileOpen, setMobileOpen] = useState(false);
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
     useEffect(() => {
-        setNyDate(new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }));
+        const updateNyClock = () => {
+            const now = new Date();
+            setNyDate(now.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }));
+            setNyTime(now.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short' }));
+        };
+        updateNyClock();
+        const clockTimer = setInterval(updateNyClock, 30000);
         fetch('https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.0060&current=temperature_2m,weather_code&temperature_unit=celsius&timezone=America%2FNew_York')
             .then(r => r.json())
             .then(d => {
@@ -75,6 +82,7 @@ export default function Header() {
                 setTemp(`${icon} ${Math.round(c.temperature_2m)}°C`);
             })
             .catch(() => {});
+        return () => clearInterval(clockTimer);
     }, []);
 
     return (
@@ -93,7 +101,7 @@ export default function Header() {
                     <span className="hidden sm:block text-xs sm:text-sm text-gray-500 font-semibold tracking-wide mt-0.5">Your Daily Flow of U.S. News &amp; Insights</span>
                 </Link>
                 <div className="hidden md:flex items-center gap-4 text-sm text-gray-600">
-                    <span className="font-semibold">{nyDate}</span>
+                    <span className="font-semibold">{nyDate}{nyTime ? ` · ${nyTime}` : ''}</span>
                     <span className="w-px h-5 bg-gray-300" />
                     <span className="font-semibold">New York {temp}</span>
                     <Search size={20} className="text-gray-700" />
@@ -103,7 +111,7 @@ export default function Header() {
 
             {/* Mobile date + weather line */}
             <div className="md:hidden border-t border-gray-100 py-1.5 px-4 text-center text-[11px] font-semibold text-gray-600">
-                {nyDate} · New York {temp}
+                {nyDate}{nyTime ? ` · ${nyTime}` : ''} · New York {temp}
             </div>
 
             {/* Red navigation bar */}
