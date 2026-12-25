@@ -1,10 +1,14 @@
 export const runtime = 'edge';
 
 import { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getRequestContext } from '@cloudflare/next-on-pages';
 import { siteConfig } from '@/lib/siteConfig';
-import { Clock, User, Calendar, Tag } from 'lucide-react';
+import { generateNewsArticleSchema } from '@/lib/seoSchemas';
+import { getAuthorUrl } from '@/lib/urls';
+import JsonLd from '@/components/seo/JsonLd';
+import { User, Calendar, Tag } from 'lucide-react';
 
 interface ArticlePageProps {
     params: Promise<{
@@ -64,6 +68,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     const canonicalUrl = `${baseUrl}/news/article/${article.slug}`;
     const description = article.excerpt || article.title;
     const images = article.featured_image ? [article.featured_image] : [];
+    const authorName = article.author_name || article.reporter_name || 'Staff Reporter';
 
     return {
         title: article.title,
@@ -77,6 +82,9 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
             url: canonicalUrl,
             type: 'article',
             images,
+            authors: [authorName],
+            publishedTime: article.published_at || article.created_at,
+            modifiedTime: article.updated_at || article.published_at || article.created_at,
         },
         twitter: {
             card: 'summary_large_image',
@@ -176,9 +184,21 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
     }
 
     const bodyBlocks = renderArticleBody(article.content || '');
+    const authorName = article.author_name || article.reporter_name || 'Staff Reporter';
+    const authorUrl = getAuthorUrl(authorName);
+    const newsArticleSchema = {
+        ...generateNewsArticleSchema({ ...article, author: authorName }),
+        author: {
+            '@type': 'Person',
+            name: authorName,
+            url: `${siteConfig.url.replace(/\/+$/, '')}${authorUrl}`,
+        },
+    };
 
     return (
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 overflow-x-clip">
+        <>
+            <JsonLd data={newsArticleSchema} />
+            <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 overflow-x-clip">
             <div className="space-y-3">
                 <span className="inline-block px-3 py-1 bg-red-100 text-[#cc0000] text-xs font-black uppercase rounded-full tracking-wider">
                     {article.category}
@@ -187,17 +207,19 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                     {article.title}
                 </h1>
                 <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-500 pt-2 border-b border-gray-200 pb-4">
-                    <span className="flex items-center gap-1.5 text-gray-800 font-bold">
+                    <Link href={authorUrl} className="flex items-center gap-1.5 text-gray-800 font-bold hover:text-[#cc0000]">
                         <User size={14} className="text-[#cc0000]" />
-                        {article.author_name || article.reporter_name || 'Staff Reporter'}
-                    </span>
+                        {authorName}
+                    </Link>
                     <span className="flex items-center gap-1">
                         <Calendar size={14} />
-                        {new Date(article.published_at || article.created_at).toLocaleDateString('en-US', {
-                            month: 'long',
-                            day: 'numeric',
-                            year: 'numeric'
-                        })}
+                        <time dateTime={article.published_at || article.created_at}>
+                            {new Date(article.published_at || article.created_at).toLocaleDateString('en-US', {
+                                month: 'long',
+                                day: 'numeric',
+                                year: 'numeric'
+                            })}
+                        </time>
                     </span>
                 </div>
             </div>
@@ -262,6 +284,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                     ))}
                 </div>
             )}
-        </main>
+            </main>
+        </>
     );
 }
