@@ -101,14 +101,14 @@ export default function NewsCategorySelection({ articles, getArticleUrl }: NewsC
                                 <h2 className="text-sm font-extrabold text-gray-900 border-l-4 border-red-600 pl-2 uppercase tracking-wider">
                                     {cat.name}
                                 </h2>
-                                <Link href={`/news/category/${cat.slug}`} className="text-xs font-bold text-red-600 hover:underline">
+                                <Link prefetch={false} href={`/news/category/${cat.slug}`} className="text-xs font-bold text-red-600 hover:underline">
                                     View All &rarr;
                                 </Link>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 {displayList.map((item, idx) => (
-                                    <Link key={idx} href={item.url} className="group flex flex-col">
+                                    <Link prefetch={false} key={idx} href={item.url} className="group flex flex-col">
                                         <div className="relative w-full h-24 rounded overflow-hidden bg-gray-100 mb-2">
                                             <img
                                                 src={item.image}

@@ -207,7 +207,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                     {article.title}
                 </h1>
                 <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-500 pt-2 border-b border-gray-200 pb-4">
-                    <Link href={authorUrl} className="flex items-center gap-1.5 text-gray-800 font-bold hover:text-[#cc0000]">
+                    <Link prefetch={false} href={authorUrl} className="flex items-center gap-1.5 text-gray-800 font-bold hover:text-[#cc0000]">
                         <User size={14} className="text-[#cc0000]" />
                         {authorName}
                     </Link>

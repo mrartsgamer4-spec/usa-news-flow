@@ -67,7 +67,7 @@ export default async function Home() {
                             {[0, 1].map((dup) => (
                                 <span key={dup} className="flex" aria-hidden={dup === 1}>
                                     {breakingNews.map((item: any) => (
-                                        <Link key={`${dup}-${item.id}`} href={getArticleUrl(getCatName(item.category), item.slug)} className="mx-5 text-sm font-semibold text-gray-100 hover:text-white flex items-center gap-2">
+                                        <Link prefetch={false} key={`${dup}-${item.id}`} href={getArticleUrl(getCatName(item.category), item.slug)} className="mx-5 text-sm font-semibold text-gray-100 hover:text-white flex items-center gap-2">
                                             <span className="w-1.5 h-1.5 rounded-full bg-[#cc0000] inline-block shrink-0" />{item.title}
                                         </Link>
                                     ))}
@@ -98,7 +98,7 @@ export default async function Home() {
                             <span className="text-[11px] font-black text-[#cc0000] uppercase flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#cc0000] animate-pulse inline-block" /> Live</span>
                         </div>
                         {latestNews.map((item: any) => (
-                            <Link key={item.id} href={getArticleUrl(getCatName(item.category), item.slug)} className="group flex gap-3 py-3.5 border-b border-gray-200 last:border-0">
+                            <Link prefetch={false} key={item.id} href={getArticleUrl(getCatName(item.category), item.slug)} className="group flex gap-3 py-3.5 border-b border-gray-200 last:border-0">
                                 <div className="w-24 h-[68px] overflow-hidden bg-gray-100 shrink-0">
                                     <img src={item.featured_image || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&q=80'} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
                                 </div>

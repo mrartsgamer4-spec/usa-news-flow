@@ -19,6 +19,7 @@ export default function NewsTicker({ headlines }: NewsTickerProps) {
             <div className="flex-1 overflow-hidden">
                 <div className="flex items-center space-x-6 animate-pulse">
                     <Link
+                        prefetch={false}
                         href={headlines[0].url}
                         className="hover:underline truncate block"
                     >

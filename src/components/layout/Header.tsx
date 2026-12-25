@@ -65,14 +65,14 @@ export default function Header() {
 
     useEffect(() => {
         setNyDate(new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }));
-        fetch('https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.0060&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York')
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.0060&current=temperature_2m,weather_code&temperature_unit=celsius&timezone=America%2FNew_York')
             .then(r => r.json())
             .then(d => {
                 const c = d?.current;
                 if (!c) return;
                 const code = c.weather_code;
                 const icon = code === 0 ? '☀️' : code <= 2 ? '🌤️' : code === 3 ? '☁️' : code >= 71 && code <= 77 ? '❄️' : code >= 51 ? '🌧️' : '☁️';
-                setTemp(`${icon} ${Math.round(c.temperature_2m)}°F`);
+                setTemp(`${icon} ${Math.round(c.temperature_2m)}°C`);
             })
             .catch(() => {});
     }, []);

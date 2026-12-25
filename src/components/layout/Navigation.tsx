@@ -96,6 +96,7 @@ export default function Navigation() {
 
                         return (
                             <Link
+                                prefetch={false}
                                 key={item.label}
                                 href={item.href}
                                 onMouseEnter={() => setHoveredItem(item.sub ? item : null)}
@@ -133,6 +134,7 @@ export default function Navigation() {
                         </span>
                         {hoveredItem.sub.map((subItem) => (
                             <Link
+                                prefetch={false}
                                 key={subItem.label}
                                 href={subItem.href}
                                 className="text-white hover:text-red-200 hover:underline transition whitespace-nowrap"
@@ -150,6 +152,7 @@ export default function Navigation() {
                     {NAV_ITEMS.map((item) => (
                         <div key={item.label} className="border-b border-gray-800 pb-2">
                             <Link
+                                prefetch={false}
                                 href={item.href}
                                 onClick={() => setMobileMenuOpen(false)}
                                 className="block text-sm font-bold uppercase hover:text-red-500"
@@ -160,6 +163,7 @@ export default function Navigation() {
                                 <div className="pl-4 mt-2 space-y-1.5 border-l-2 border-red-600">
                                     {item.sub.map((subItem) => (
                                         <Link
+                                            prefetch={false}
                                             key={subItem.label}
                                             href={subItem.href}
                                             onClick={() => setMobileMenuOpen(false)}

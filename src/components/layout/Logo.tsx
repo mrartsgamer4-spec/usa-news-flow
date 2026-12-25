@@ -7,7 +7,7 @@ interface LogoProps {
 
 export default function Logo({ compact = false, isDarkBg = false }: LogoProps) {
     return (
-        <Link href="/" className="inline-flex items-center gap-1.5 focus:outline-none">
+        <Link prefetch={false} href="/" className="inline-flex items-center gap-1.5 focus:outline-none">
             <div className={`font-black tracking-tighter uppercase select-none ${compact ? "text-xl" : "text-2xl md:text-3xl"}`}>
                 <span className="bg-news-red text-white px-1.5 py-0.5 rounded-sm mr-1 shadow-sm">
                     USA

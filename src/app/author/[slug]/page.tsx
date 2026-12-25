@@ -144,6 +144,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
                                 return (
                                     <Link
                                         key={article.id}
+                                        prefetch={false}
                                         href={getArticleUrl(catName, article.slug)}
                                         className="group bg-white border border-gray-200 rounded-lg overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between"
                                     >
