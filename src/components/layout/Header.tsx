@@ -120,7 +120,7 @@ export default function Header() {
                             const isActive = item.isHome ? pathname === '/' : pathname.startsWith(item.href);
                             return (
                                 <div key={item.label} className="relative group shrink-0">
-                                    <Link href={item.href} prefetch={false} className={`px-2.5 py-3 text-[13px] font-extrabold uppercase tracking-wide flex items-center gap-1.5 whitespace-nowrap transition ${isActive ? 'bg-[#990000] text-white' : 'text-white hover:bg-[#b30000]'}`}>
+                                    <Link href={item.href} prefetch={false} className={`px-3.5 py-3.5 text-[15px] font-extrabold uppercase tracking-wide flex items-center gap-1.5 whitespace-nowrap transition ${isActive ? 'bg-[#990000] text-white' : 'text-white hover:bg-[#b30000]'}`}>
                                         {item.isHome && <Home size={15} />}{item.label}
                                         {item.sub && <ChevronDown size={13} className="group-hover:rotate-180 transition-transform" />}
                                     </Link>
@@ -137,7 +137,7 @@ export default function Header() {
                     </div>
                     <div className="flex items-center space-x-1.5 py-2 pl-3 border-l border-red-400 shrink-0">
                         <div className="relative group">
-                            <button className="px-3 py-1.5 bg-white text-gray-900 rounded font-bold text-xs uppercase flex items-center gap-1.5 hover:bg-gray-100 shadow-sm"><Wrench size={13} className="text-[#cc0000]" /> Tools <ChevronDown size={12} /></button>
+                            <button className="px-3.5 py-2 bg-white text-gray-900 rounded font-bold text-sm uppercase flex items-center gap-1.5 hover:bg-gray-100 shadow-sm"><Wrench size={15} className="text-[#cc0000]" /> Tools <ChevronDown size={14} /></button>
                             <div className="absolute top-full right-0 hidden group-hover:block bg-white text-gray-800 shadow-2xl border border-gray-200 rounded-b-lg w-52 z-50 py-1">
                                 {TOOLS_ITEMS.map((tool) => (
                                     <Link key={tool.label} href={tool.href} prefetch={false} className="flex items-center gap-2 px-4 py-2 hover:bg-red-50 hover:text-[#cc0000] text-xs font-semibold"><tool.icon size={14} />{tool.label}</Link>
@@ -145,7 +145,7 @@ export default function Header() {
                             </div>
                         </div>
                         <div className="relative group">
-                            <button className="px-3 py-1.5 bg-[#990000] text-white rounded font-bold text-xs uppercase flex items-center gap-1.5 hover:bg-[#800000] shadow-sm"><Calculator size={13} /> Calculators <ChevronDown size={12} /></button>
+                            <button className="px-3.5 py-2 bg-[#990000] text-white rounded font-bold text-sm uppercase flex items-center gap-1.5 hover:bg-[#800000] shadow-sm"><Calculator size={15} /> Calculators <ChevronDown size={14} /></button>
                             <div className="absolute top-full right-0 hidden group-hover:block bg-white text-gray-800 shadow-2xl border border-gray-200 rounded-b-lg w-52 z-50 py-1">
                                 {CALCULATOR_ITEMS.map((calc) => (
                                     <Link key={calc.label} href={calc.href} prefetch={false} className="flex items-center gap-2 px-4 py-2 hover:bg-red-50 hover:text-[#cc0000] text-xs font-semibold"><calc.icon size={14} />{calc.label}</Link>

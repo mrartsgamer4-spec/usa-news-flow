@@ -9,7 +9,7 @@ const HOMEPAGE_CATEGORIES = [
     { title: 'U.S. News', slug: 'us-news' },
     { title: 'World', slug: 'world' },
     { title: 'Business', slug: 'business' },
-    { title: 'Tech', slug: 'technology' },
+    { title: 'Tech', slug: 'tech' },
     { title: 'Entertainment', slug: 'entertainment' },
     { title: 'Sports', slug: 'sports' },
     { title: 'Politics', slug: 'politics' },
@@ -48,12 +48,11 @@ function Card({ item }: { item: any }) {
 }
 
 export default async function Home() {
-    const articles: any[] = (await getPublishedArticles(60)) || [];
+    const articles: any[] = (await getPublishedArticles(120)) || [];
     const mainFeature = articles[0];
     const latestNews = articles.slice(1, 5);
     const breakingNews = articles.slice(0, 4);
     const topStories = articles.slice(5, 9);
-    const usedIds = new Set(articles.slice(0, 9).map((a: any) => a.id));
 
     return (
         <main className="bg-white overflow-x-clip">
@@ -123,9 +122,9 @@ export default async function Home() {
                 {/* Category sections — shown directly, no See More */}
                 <div className="space-y-12">
                         {HOMEPAGE_CATEGORIES.map((cat) => {
-                            const catArticles = articles.filter((a: any) => !usedIds.has(a.id)).filter((a: any) => {
+                            const catArticles = articles.filter((a: any) => {
                                 const rawCat = (getCatName(a.category) || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-                                const normalized = rawCat === 'tech' ? 'technology' : rawCat;
+                                const normalized = rawCat === 'technology' ? 'tech' : rawCat;
                                 const target = cat.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
                                 return normalized === target;
                             }).slice(0, 4);

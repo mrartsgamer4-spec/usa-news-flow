@@ -40,7 +40,8 @@ async function getCategoryArticles(categorySlug: string, subCategory?: string, p
         if (!db) return [];
 
         // ইউআরএল স্লাগ ও স্পেস হ্যান্ডেল করার ক্লিন কি-ওয়ার্ড
-        const cleanCat = decodeURIComponent(categorySlug).replace(/[-_.]/g, '%').trim();
+        const rawSlug = decodeURIComponent(categorySlug).toLowerCase().trim();
+        const cleanCat = (rawSlug === 'technology' ? 'tech' : rawSlug).replace(/[-_.]/g, '%').trim();
 
         let query = `
             SELECT * FROM articles
@@ -70,7 +71,7 @@ async function getCategoryArticles(categorySlug: string, subCategory?: string, p
         const safePage = Math.max(1, Math.floor(page) || 1);
         const offset = (safePage - 1) * 10;
 
-        query += ` ORDER BY created_at DESC LIMIT 10 OFFSET ${offset}`;
+        query += ` ORDER BY published_at DESC, created_at DESC LIMIT 10 OFFSET ${offset}`;
 
         const stmt = db.prepare(query);
         const { results } = await stmt.bind(...params).all();
