@@ -1,5 +1,4 @@
 'use client';
-import AdsterraBanner from '@/components/ads/AdsterraBanner';
 import Link from "next/link";
 import { FileImage, FileText, QrCode, FileType, Calculator, DollarSign, Home, CreditCard, Percent, ArrowUp } from "lucide-react";
 
@@ -7,7 +6,6 @@ export default function Footer() {
     const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
     return (
         <footer className="bg-[#0b1321] text-gray-300 pt-6 pb-6 border-t border-gray-800 text-sm">
-            <div className="max-w-7xl mx-auto px-4 mb-8 flex justify-center"><AdsterraBanner /></div>
             <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-gray-800">
                 <div className="space-y-4 lg:col-span-1">
                     <div className="flex items-center gap-1">
