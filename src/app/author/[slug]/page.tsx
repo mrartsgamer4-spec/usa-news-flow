@@ -17,13 +17,21 @@ interface AuthorPageProps {
     }>;
 }
 
+function normalizeSlug(slug: string): string {
+    return decodeURIComponent(slug || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}
+
 function formatAuthorName(slug: string): string {
-    return slug
+    return normalizeSlug(slug)
         .replace(/-/g, ' ')
         .replace(/\b\w/g, (l) => l.toUpperCase());
 }
 
-async function getAuthorData(slug: string): Promise<{ author: Author | null; articles: Article[] }> {
+async function getAuthorData(rawSlug: string): Promise<{ author: Author | null; articles: Article[] }> {
+    const slug = normalizeSlug(rawSlug);
     let author: Author | null = null;
     let articles: Article[] = [];
 
@@ -43,9 +51,9 @@ async function getAuthorData(slug: string): Promise<{ author: Author | null; art
                         `SELECT a.*, COALESCE(auth.name, 'Editorial Team') as author, auth.slug as author_slug 
                          FROM articles a 
                          LEFT JOIN authors auth ON a.author_id = auth.id 
-                         WHERE auth.slug = ? OR a.author_id = ? OR LOWER(a.author) = ? 
+                         WHERE auth.slug = ? OR a.author_id = ? OR LOWER(a.author) LIKE ? 
                          ORDER BY a.published_at DESC LIMIT 20`
-                    ).bind(slug, author?.id || '', formatAuthorName(slug).toLowerCase()).all<Article>();
+                    ).bind(slug, author?.id || '', `%${formatAuthorName(slug).toLowerCase()}%`).all<Article>();
 
                     articles = articlesResult.results || [];
                 }
@@ -83,7 +91,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
 
     const breadcrumbItems = [
         { name: 'Home', url: '/' },
-        { name: 'Authors', url: '/about' },
+        { name: 'Authors', url: '/about-us' },
         { name: authorName, url: authorUrl },
     ];
 

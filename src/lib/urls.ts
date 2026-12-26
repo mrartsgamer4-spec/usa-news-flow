@@ -15,6 +15,7 @@ export function getAuthorUrl(authorName: string): string {
     const cleanAuthor = (authorName || 'staff')
         .toLowerCase()
         .trim()
-        .replace(/[\s_.]+/g, '-');
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'staff';
     return `/author/${cleanAuthor}`;
 }

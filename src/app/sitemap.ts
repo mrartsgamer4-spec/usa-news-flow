@@ -53,9 +53,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
         '/tools/qr-code',
 
-        '/tools/word-to-pdf',
+        '/tools',
 
-        '/jobs',
+        '/tools/word-to-pdf',
 
     ].map((route) => ({
 
@@ -68,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
 
-    const categories = ['politics', 'us-news', 'world', 'business', 'technology', 'health', 'sports', 'entertainment', 'opinion'];
+    const categories = ['politics', 'us-news', 'world', 'business', 'technology', 'health', 'sports', 'entertainment'];
 
     const categoryRoutes: MetadataRoute.Sitemap = categories.map((cat) => ({
 

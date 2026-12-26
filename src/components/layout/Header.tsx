@@ -38,8 +38,6 @@ const NAVIGATION_CONFIG = [
         { label: "NBA & Basketball", href: "/news/category/sports?sub=nba-basketball" },
         { label: "Cricket", href: "/news/category/sports?sub=cricket" } ] },
     { label: "Entertainment", href: "/news/category/entertainment" },
-    { label: "Opinion", href: "/news/category/opinion" },
-    { label: "Jobs", href: "/jobs" },
 ];
 
 const TOOLS_ITEMS = [
