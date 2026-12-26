@@ -16,13 +16,27 @@ export default function ContactPage() {
                 Contact Us
             </h1>
             <p className="text-gray-700 leading-relaxed">
-                Have a news tip, correction, or general inquiry? Reach out to our newsroom directly.
+                Have a news tip, correction, or general inquiry? Reach out to our newsroom directly. We read
+                every message. For corrections, please include the article headline and the correct
+                information so our editors can review it quickly.
+            </p>
+            <p className="text-gray-700 leading-relaxed">
+                For interview requests, partnership inquiries, and advertising questions, please use the
+                editorial email below and mention the subject clearly in your message. We aim to respond within
+                two business days.
             </p>
 
             <div className="bg-gray-50 border border-gray-200 p-6 rounded-lg space-y-4">
                 <div>
-                    <h2 className="font-bold text-gray-900">Editorial & Newsroom New York</h2>
+                    <h2 className="font-bold text-gray-900">Editorial & Newsroom</h2>
                     <p className="text-sm text-gray-600">davidolive888@gmail.com</p>
+                </div>
+                <div>
+                    <h2 className="font-bold text-gray-900">Corrections</h2>
+                    <p className="text-sm text-gray-600">
+                        Email the editorial address above with the subject line &quot;Correction&quot; and a link
+                        to the article. See our Corrections Policy for how we handle errors.
+                    </p>
                 </div>
                 <div>
                     <h2 className="font-bold text-gray-900">Website</h2>
