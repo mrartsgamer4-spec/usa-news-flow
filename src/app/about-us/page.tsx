@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { siteConfig } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
-    title: `About Us | ${siteConfig.name}`,
+    title: 'About Us',
     description: `Learn more about ${siteConfig.name}, our editorial standards, mission, and newsroom team.`,
     alternates: {
         canonical: `${siteConfig.url}/about-us`,
@@ -56,10 +56,20 @@ export default function AboutPage() {
             <h2 className="text-xl font-bold text-gray-900 pt-4">Our Team</h2>
             <p className="leading-relaxed">
                 {siteConfig.name} is owned and published by <strong>Mubarak Hossain Akash</strong>, who also
-                serves as the site&apos;s editor. Our entertainment coverage is led by editor{' '}
-                <strong>Sarah Collins</strong>. Together with our writers, the team covers US news, world
-                affairs, business, technology, health, sports, and entertainment. Author pages on this site
-                list each writer&apos;s published work, so readers can see who reported every story.
+                serves as the site&apos;s editor and oversees every desk. Coverage is organised by
+                professional editorial desks, and every story is published under the byline of the desk
+                that reported it. Author pages on this site list each writer&apos;s published work, so
+                readers can see who reported every story.
+            </p>
+            <ul className="list-disc pl-6 space-y-2">
+                <li><strong>Mubarak Hossain Akash</strong> — Owner &amp; Editor, responsible for editorial standards across the newsroom.</li>
+                <li><strong>Sarah Collins</strong> — Entertainment Desk Editor, leading entertainment coverage and original creator interviews.</li>
+                <li><strong>Emily Bennett</strong> — World Desk, covering international affairs and global developments for our readers.</li>
+                <li><strong>Rachel Thompson</strong> — Health Desk, covering public health, wellness, and medical research news with careful sourcing.</li>
+            </ul>
+            <p className="leading-relaxed">
+                Together, our desks cover US news, world affairs, business, technology, health, sports,
+                and entertainment, following the same verification and corrections standards on every story.
             </p>
 
             <h2 className="text-xl font-bold text-gray-900 pt-4">Contact the Newsroom</h2>

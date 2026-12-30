@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { siteConfig } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
-    title: `Free Online Tools | ${siteConfig.name}`,
+    title: 'Free Online Tools',
     description: `Free online tools from ${siteConfig.name}: convert images to PDF, PDF to images, Word to PDF, and generate QR codes in your browser.`,
     alternates: {
         canonical: `${siteConfig.url}/tools`,

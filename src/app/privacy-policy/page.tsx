@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { siteConfig } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
-    title: `Privacy Policy | ${siteConfig.name}`,
+    title: 'Privacy Policy',
     description: `Privacy Policy for ${siteConfig.name}: what data we collect, how cookies and advertising work, and the choices you have.`,
     alternates: {
         canonical: `${siteConfig.url}/privacy-policy`,
