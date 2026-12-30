@@ -7,7 +7,7 @@ import Link from 'next/link';
 import {
     PlusCircle, ExternalLink,
     RefreshCw, CheckCircle, AlertCircle, Eye,
-    Edit, Trash2, XCircle, UploadCloud, Loader2, BarChart2
+    Edit, Trash2, XCircle, UploadCloud, Loader2, BarChart2, Search
 } from 'lucide-react';
 
 const PAGE_SIZE = 10;
@@ -21,6 +21,8 @@ export default function AdminDashboard() {
     const [submitting, setSubmitting] = useState(false);
     const [uploadingImage, setUploadingImage] = useState(false);
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [activeSearch, setActiveSearch] = useState('');
 
     // এডিট আইডি স্টেট
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -64,11 +66,12 @@ export default function AdminDashboard() {
     };
 
     // সার্ভার থেকে ১০টা করে নিউজ আনা (pagination — CPU/D1 বাঁচাতে)
-    const loadArticles = async (startOffset: number, append: boolean) => {
+    const loadArticles = async (startOffset: number, append: boolean, query: string = activeSearch) => {
         if (append) setLoadingMore(true);
         else setLoading(true);
         try {
-            const res = await fetch(`/api/news?limit=${PAGE_SIZE}&offset=${startOffset}`);
+            const q = query.trim() ? `&q=${encodeURIComponent(query.trim())}` : '';
+            const res = await fetch(`/api/news?limit=${PAGE_SIZE}&offset=${startOffset}${q}`);
             const data = await res.json();
             if (data.success) {
                 setArticles(append ? [...articles, ...(data.articles || [])] : (data.articles || []));
@@ -91,6 +94,22 @@ export default function AdminDashboard() {
     // Load More — পরের ১০টা যোগ করা
     const handleLoadMore = async () => {
         await loadArticles(articles.length, true);
+    };
+
+    // পুরনো নিউজ খোঁজা — title, slug বা পুরো article URL দিলেও চলবে
+    const handleSearch = async (e?: React.FormEvent) => {
+        if (e) e.preventDefault();
+        let q = searchQuery.trim();
+        const urlMatch = q.match(/\/news\/article\/([^/?#\s]+)/);
+        if (urlMatch) q = decodeURIComponent(urlMatch[1]);
+        setActiveSearch(q);
+        await loadArticles(0, false, q);
+    };
+
+    const clearSearch = async () => {
+        setSearchQuery('');
+        setActiveSearch('');
+        await loadArticles(0, false, '');
     };
 
     useEffect(() => {
@@ -466,10 +485,34 @@ export default function AdminDashboard() {
                         </button>
                     </div>
 
+                    <form onSubmit={handleSearch} className="flex flex-wrap gap-2 mb-5">
+                        <div className="relative flex-1 min-w-[240px]">
+                            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search old news by title, slug or article URL..."
+                                className="w-full border border-gray-300 rounded-xl pl-9 pr-3 py-2.5 text-sm outline-none focus:border-[#cc0000]"
+                            />
+                        </div>
+                        <button type="submit" className="bg-[#cc0000] text-white px-5 py-2.5 rounded-xl font-bold text-sm uppercase hover:bg-[#990000] transition">
+                            Search
+                        </button>
+                        {activeSearch && (
+                            <button type="button" onClick={clearSearch} className="border border-gray-300 text-gray-700 px-4 py-2.5 rounded-xl font-bold text-sm uppercase hover:bg-gray-50 transition">
+                                Clear
+                            </button>
+                        )}
+                    </form>
+                    {activeSearch && !loading && (
+                        <p className="text-xs text-gray-500 mb-3">Search result for “{activeSearch}”: {total} article{total === 1 ? '' : 's'} found. Edit or delete from the list below.</p>
+                    )}
+
                     {loading ? (
                         <div className="text-center py-10 text-gray-400 font-semibold text-sm">Loading articles...</div>
                     ) : articles.length === 0 ? (
-                        <div className="text-center py-10 text-gray-400 font-semibold text-sm">No articles published yet.</div>
+                        <div className="text-center py-10 text-gray-400 font-semibold text-sm">{activeSearch ? 'No article found for this search.' : 'No articles published yet.'}</div>
                     ) : (
                         <>
                             <div className="divide-y divide-gray-100">
@@ -496,6 +539,7 @@ export default function AdminDashboard() {
                                             <div className="text-xs text-gray-400 mt-1 flex flex-wrap gap-4">
                                                 <span>Author: <strong className="text-gray-700">{item.author_name || item.reporter_name || 'N/A'}</strong></span>
                                                 <span>Date: {new Date(item.created_at || Date.now()).toLocaleDateString()}</span>
+                                                {item.slug && <span>Slug: <em>{item.slug}</em></span>}
                                                 {item.tags && <span>Tags: <em>{item.tags}</em></span>}
                                             </div>
                                         </div>

@@ -64,15 +64,26 @@ export async function GET(req: NextRequest) {
         const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 100) : 100;
         const offset = Number.isFinite(offsetParam) ? Math.max(offsetParam, 0) : 0;
 
-        // মোট নিউজ সংখ্যা ও মোট ভিউজ (dashboard-এর জন্য)
-        const countRow: any = await db.prepare('SELECT COUNT(*) as total FROM articles').first();
+        // Admin search — title / slug / category / author দিয়ে পুরনো নিউজ খোঁজা
+        const rawQuery = (searchParams.get('q') || '').trim().slice(0, 200);
+        const like = `%${rawQuery.replace(/[%_\\]/g, '\\$&')}%`;
+        const where = rawQuery
+            ? "WHERE title LIKE ? ESCAPE '\\' OR slug LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\' OR author_name LIKE ? ESCAPE '\\'"
+            : '';
+        const whereBinds = rawQuery ? [like, like, like, like] : [];
+
+        // মোট নিউজ সংখ্যা (search থাকলে filtered) ও মোট ভিউজ (dashboard-এর জন্য)
+        const countRow: any = await db
+            .prepare(`SELECT COUNT(*) as total FROM articles ${where}`)
+            .bind(...whereBinds)
+            .first();
         const viewsRow: any = await db.prepare('SELECT COALESCE(SUM(views), 0) as totalViews FROM articles').first();
         const total = countRow?.total ?? 0;
         const totalViews = viewsRow?.totalViews ?? 0;
 
         const { results } = await db
-            .prepare('SELECT * FROM articles ORDER BY created_at DESC LIMIT ? OFFSET ?')
-            .bind(limit, offset)
+            .prepare(`SELECT * FROM articles ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`)
+            .bind(...whereBinds, limit, offset)
             .all();
 
         const formattedResults = (results || []).map((art: any) => {
