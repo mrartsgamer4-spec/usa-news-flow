@@ -48,11 +48,16 @@ function Card({ item }: { item: any }) {
 }
 
 export default async function Home() {
-    const articles: any[] = (await getPublishedArticles(120)) || [];
+    const articles: any[] = (await getPublishedArticles(80)) || [];
     const mainFeature = articles[0];
     const latestNews = articles.slice(1, 5);
     const breakingNews = articles.slice(0, 4);
     const topStories = articles.slice(5, 9);
+    // Every article appears once on the homepage: category sections skip
+    // anything already shown in the hero, Latest News or Top Stories.
+    const shownIds = new Set(
+        [mainFeature, ...latestNews, ...topStories].filter(Boolean).map((a: any) => a.id)
+    );
 
     return (
         <main className="bg-white overflow-x-clip">
@@ -123,11 +128,12 @@ export default async function Home() {
                 <div className="space-y-12">
                         {HOMEPAGE_CATEGORIES.map((cat) => {
                             const catArticles = articles.filter((a: any) => {
+                                if (shownIds.has(a.id)) return false;
                                 const rawCat = (getCatName(a.category) || '').toLowerCase().replace(/[^a-z0-9]/g, '');
                                 const normalized = rawCat === 'technology' ? 'tech' : rawCat;
                                 const target = cat.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
                                 return normalized === target;
-                            }).slice(0, 4);
+                            }).slice(0, 3);
                             if (catArticles.length === 0) return null;
                             return (
                                 <section key={cat.slug}>
@@ -135,7 +141,7 @@ export default async function Home() {
                                         <h2 className="text-xl sm:text-2xl font-black text-gray-900">{cat.title}</h2>
                                         <Link prefetch={false} href={getCategoryUrl(cat.slug)} className="text-xs sm:text-sm font-bold text-[#cc0000] hover:underline flex items-center gap-1">View All <ArrowRight size={14} /></Link>
                                     </div>
-                                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                                         {catArticles.map((article: any) => <Card key={article.id} item={article} />)}
                                     </div>
                                 </section>

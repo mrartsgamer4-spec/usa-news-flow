@@ -32,34 +32,56 @@ function formatAuthorName(slug: string): string {
 
 async function getAuthorData(rawSlug: string): Promise<{ author: Author | null; articles: Article[] }> {
     const slug = normalizeSlug(rawSlug);
+    const authorName = formatAuthorName(slug);
     let author: Author | null = null;
     let articles: Article[] = [];
 
     try {
-        if (typeof process !== 'undefined' && process.env) {
-            try {
-                const { getRequestContext } = await import('@cloudflare/next-on-pages');
-                const { env } = getRequestContext();
-                if (env?.DB) {
-                    // Fetch Author
-                    author = await env.DB.prepare(
-                        `SELECT * FROM authors WHERE slug = ? LIMIT 1`
-                    ).bind(slug).first<Author>();
+        const { getRequestContext } = await import('@cloudflare/next-on-pages');
+        const { env } = getRequestContext();
+        if (!env?.DB) return { author, articles };
 
-                    // Fetch Articles by Author Slug or Name
-                    const articlesResult = await env.DB.prepare(
-                        `SELECT a.*, COALESCE(auth.name, 'Editorial Team') as author, auth.slug as author_slug 
-                         FROM articles a 
-                         LEFT JOIN authors auth ON a.author_id = auth.id 
-                         WHERE auth.slug = ? OR a.author_id = ? OR LOWER(a.author) LIKE ? 
-                         ORDER BY a.published_at DESC LIMIT 20`
-                    ).bind(slug, author?.id || '', `%${formatAuthorName(slug).toLowerCase()}%`).all<Article>();
+        // Articles are stored with a plain author_name text column
+        // (e.g. "Sarah Collins"). There is no author_id join in the live
+        // schema, so match on author_name directly. The previous query
+        // joined a non-existent authors/author_id relation and always
+        // returned an empty list.
+        const result = await env.DB.prepare(
+            `SELECT id, title, slug, excerpt, category, author_name,
+                    featured_image, image_alt, published_at, created_at
+             FROM articles
+             WHERE status = 'published'
+               AND LOWER(TRIM(author_name)) = LOWER(?)
+             ORDER BY published_at DESC
+             LIMIT 30`
+        ).bind(authorName).all<Article>();
+        articles = result.results || [];
 
-                    articles = articlesResult.results || [];
-                }
-            } catch (e) {
-                console.warn('D1 fetch failed in author page', e);
-            }
+        // Fallback: punctuation/spacing differences in the stored name
+        // (e.g. extra spaces) — compare slugified names in code.
+        if (articles.length === 0) {
+            const recent = await env.DB.prepare(
+                `SELECT id, title, slug, excerpt, category, author_name,
+                        featured_image, image_alt, published_at, created_at
+                 FROM articles
+                 WHERE status = 'published'
+                 ORDER BY published_at DESC
+                 LIMIT 300`
+            ).all<any>();
+            articles = (recent.results || []).filter(
+                (a: any) => normalizeSlug(a.author_name || '') === slug
+            ).slice(0, 30);
+        }
+
+        // Optional author profile record, if an authors table exists.
+        // Kept in its own try/catch so a missing table can never
+        // break the article list again.
+        try {
+            author = await env.DB.prepare(
+                `SELECT * FROM authors WHERE slug = ? LIMIT 1`
+            ).bind(slug).first<Author>();
+        } catch (e) {
+            author = null;
         }
     } catch (err) {
         console.error('Error loading author page data:', err);
@@ -85,7 +107,10 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
 export default async function AuthorPage({ params }: AuthorPageProps) {
     const resolvedParams = await params;
     const { author, articles } = await getAuthorData(resolvedParams.slug);
-    const authorName = author?.name || formatAuthorName(resolvedParams.slug);
+    if (!author && articles.length === 0) {
+        notFound();
+    }
+    const authorName = author?.name || (articles[0] as any)?.author_name || formatAuthorName(resolvedParams.slug);
     const authorUrl = getAuthorUrl(resolvedParams.slug);
     const avatarUrl = author?.avatar_url || author?.avatar;
 
@@ -96,10 +121,19 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
     ];
 
     const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems);
+    const personSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: authorName,
+        url: `${siteConfig.url.replace(/\/+$/, '')}${authorUrl}`,
+        jobTitle: author?.role || `Staff Writer & Journalist at ${siteConfig.name}`,
+        worksFor: { '@type': 'NewsMediaOrganization', name: siteConfig.name, url: siteConfig.url },
+    };
 
     return (
         <>
             <JsonLd data={breadcrumbSchema} />
+            <JsonLd data={personSchema} />
 
             <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
                 {/* Visual Breadcrumb UI */}
@@ -156,6 +190,11 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
                                         href={getArticleUrl(catName, article.slug)}
                                         className="group bg-white border border-gray-200 rounded-lg overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between"
                                     >
+                                        {article.featured_image && (
+                                            <div className="aspect-video overflow-hidden bg-gray-100">
+                                                <img src={article.featured_image} alt={article.image_alt || article.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                                            </div>
+                                        )}
                                         <div className="p-5 space-y-2">
                                             <span className="text-[10px] font-bold text-red-600 uppercase tracking-wider">
                                                 {catName}
