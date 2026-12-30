@@ -42,7 +42,7 @@ function Card({ item }: { item: any }) {
             </div>
             <span className="text-[11px] font-black text-[#cc0000] uppercase tracking-wider block mt-2.5">{getCatName(item.category)}</span>
             <h3 className="text-[15px] font-bold text-gray-900 group-hover:underline line-clamp-3 leading-snug mt-0.5">{item.title}</h3>
-            <span className="text-[11px] text-gray-500 mt-1.5 flex items-center gap-1"><Clock size={11} /> {timeAgo(item.published_at || item.created_at)}</span>
+            <span className="text-[11px] text-gray-500 mt-1.5 flex items-center gap-1"><Clock size={11} /> {timeAgo(item.published_at || item.created_at)}{item.author_name ? ` · By ${item.author_name}` : ''}</span>
         </Link>
     );
 }
@@ -92,7 +92,7 @@ export default async function Home() {
                                 <span className="inline-block bg-[#cc0000] text-white text-[11px] font-black uppercase tracking-wider px-2.5 py-1 mt-4">{getCatName(mainFeature.category)}</span>
                                 <h1 className="text-2xl sm:text-4xl font-black text-gray-900 leading-tight tracking-tight group-hover:underline mt-2.5">{mainFeature.title}</h1>
                                 {mainFeature.excerpt && <p className="text-gray-600 text-base sm:text-lg mt-3 leading-relaxed line-clamp-3">{mainFeature.excerpt}</p>}
-                                <span className="text-xs text-gray-500 mt-3 flex items-center gap-1"><Clock size={12} /> {timeAgo(mainFeature.published_at || mainFeature.created_at)}</span>
+                                <span className="text-xs text-gray-500 mt-3 flex items-center gap-1"><Clock size={12} /> {timeAgo(mainFeature.published_at || mainFeature.created_at)}{mainFeature.author_name ? ` · By ${mainFeature.author_name}` : ''}</span>
                             </Link>
                         </article>
                     )}
@@ -109,7 +109,7 @@ export default async function Home() {
                                 <div className="flex-1 min-w-0">
                                     <span className="text-[10px] font-black text-[#cc0000] uppercase tracking-wider block">{getCatName(item.category)}</span>
                                     <h3 className="text-sm font-bold text-gray-900 group-hover:underline line-clamp-2 leading-snug">{item.title}</h3>
-                                    <span className="text-[11px] text-gray-500 mt-1 block">{timeAgo(item.published_at || item.created_at)}</span>
+                                    <span className="text-[11px] text-gray-500 mt-1 block">{timeAgo(item.published_at || item.created_at)}{item.author_name ? ` · By ${item.author_name}` : ''}</span>
                                 </div>
                             </Link>
                         ))}

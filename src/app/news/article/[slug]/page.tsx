@@ -71,7 +71,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     const authorName = article.author_name || article.reporter_name || 'Staff Reporter';
 
     return {
-        title: article.title,
+        title: { absolute: `${article.title} | ${siteConfig.name}` },
         description,
         alternates: {
             canonical: canonicalUrl,
@@ -275,6 +275,9 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
         },
     };
 
+    const shareUrl = encodeURIComponent(`${siteConfig.url.replace(/\/+$/,'')}/news/article/${article.slug}`);
+    const shareTitle = encodeURIComponent(article.title || '');
+    const isHealth = /health/i.test(article.category || '');
     return (
         <>
             <JsonLd data={newsArticleSchema} />
@@ -300,6 +303,12 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                                 year: 'numeric'
                             })}
                         </time>
+                    </span>
+                    <span className="flex items-center gap-2 ml-auto">
+                        <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 bg-[#1877f2] text-white rounded text-[11px] font-bold">Facebook</a>
+                        <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 bg-black text-white rounded text-[11px] font-bold">X</a>
+                        <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 bg-[#0a66c2] text-white rounded text-[11px] font-bold">LinkedIn</a>
+                        <a href={`https://www.facebook.com/dialog/send?link=${shareUrl}&app_id=&redirect_uri=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 bg-purple-600 text-white rounded text-[11px] font-bold">Messenger</a>
                     </span>
                 </div>
             </div>
@@ -354,6 +363,7 @@ export default async function SingleArticlePage({ params }: ArticlePageProps) {
                 )}
             </div>
 
+            {isHealth && (<p className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-900"><strong>Medical disclaimer:</strong> This article is for general information only and is not medical advice. Please consult a qualified healthcare professional for diagnosis or treatment.</p>)}
             {(sourceName || sourceUrl) && (
                 <p className="pt-6 border-t border-gray-200 text-sm text-gray-600">
                     <span className="font-bold text-gray-800">Source: </span>

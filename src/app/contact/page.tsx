@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { siteConfig } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
-    title: `Contact Us | ${siteConfig.name}`,
+    title: { absolute: `Contact Us | ${siteConfig.name}` },
     description: `Get in touch with ${siteConfig.name} editorial and support team.`,
     alternates: {
         canonical: `${siteConfig.url}/contact`,
@@ -29,7 +29,7 @@ export default function ContactPage() {
             <div className="bg-gray-50 border border-gray-200 p-6 rounded-lg space-y-4">
                 <div>
                     <h2 className="font-bold text-gray-900">Editorial & Newsroom</h2>
-                    <p className="text-sm text-gray-600">davidolive888@gmail.com</p>
+                    <p className="text-sm text-gray-600">editorial@usanewsflow.com<br/>contact@usanewsflow.com<br/>official@usanewsflow.com<br/>advertising@usanewsflow.com</p>
                 </div>
                 <div>
                     <h2 className="font-bold text-gray-900">Corrections</h2>

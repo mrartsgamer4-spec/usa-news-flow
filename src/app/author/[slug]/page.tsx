@@ -12,10 +12,19 @@ import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import JsonLd from '@/components/seo/JsonLd';
 
 interface AuthorPageProps {
-    params: Promise<{
-        slug: string;
-    }>;
+    params: Promise<{ slug: string }>;
+    searchParams?: Promise<{ page?: string }>;
 }
+const PAGE_SIZE = 4;
+const PEN_NAMES: Record<string,{role:string;bio:string}> = {
+ 'sarah-collins':{role:'Entertainment Editor',bio:'Sarah Collins is the pen name used by the USA News Flow entertainment desk. She covers entertainment, interviews and creator stories for USA News Flow.'},
+ 'james-carter':{role:'Politics & U.S. News Writer',bio:'James Carter is the pen name used by the USA News Flow politics desk. He covers U.S. politics and national news for USA News Flow.'},
+ 'emily-bennett':{role:'World News Writer',bio:'Emily Bennett is the pen name used by the USA News Flow world desk. She covers world news and international events for USA News Flow.'},
+ 'david-miller':{role:'Business & Tech Writer',bio:'David Miller is the pen name used by the USA News Flow business and technology desk. He covers business, finance and technology for USA News Flow.'},
+ 'rachel-thompson':{role:'Health Writer',bio:'Rachel Thompson is the pen name used by the USA News Flow health desk. She covers health and wellness news for USA News Flow. Health articles are general information, not medical advice.'},
+ 'michael-reed':{role:'Sports Writer',bio:'Michael Reed is the pen name used by the USA News Flow sports desk. He covers sports news for USA News Flow.'},
+ 'mubarak-hossain-akash':{role:'Owner & Editor',bio:'Mubarak Hossain Akash is the owner and editor of USA News Flow.'},
+};
 
 function normalizeSlug(slug: string): string {
     return decodeURIComponent(slug || '')
@@ -30,16 +39,16 @@ function formatAuthorName(slug: string): string {
         .replace(/\b\w/g, (l) => l.toUpperCase());
 }
 
-async function getAuthorData(rawSlug: string): Promise<{ author: Author | null; articles: Article[] }> {
+async function getAuthorData(rawSlug: string, page = 1): Promise<{ author: Author | null; articles: Article[]; hasMore: boolean }> {
     const slug = normalizeSlug(rawSlug);
     const authorName = formatAuthorName(slug);
     let author: Author | null = null;
-    let articles: Article[] = [];
+    let articles: Article[] = []; let hasMore = false; const offset = Math.max(0,(page-1)*PAGE_SIZE);
 
     try {
         const { getRequestContext } = await import('@cloudflare/next-on-pages');
         const { env } = getRequestContext();
-        if (!env?.DB) return { author, articles };
+        if (!env?.DB) return { author, articles, hasMore };
 
         // Articles are stored with a plain author_name text column
         // (e.g. "Sarah Collins"). There is no author_id join in the live
@@ -53,9 +62,10 @@ async function getAuthorData(rawSlug: string): Promise<{ author: Author | null; 
              WHERE status = 'published'
                AND LOWER(TRIM(author_name)) = LOWER(?)
              ORDER BY published_at DESC
-             LIMIT 30`
-        ).bind(authorName).all<Article>();
-        articles = result.results || [];
+             LIMIT ? OFFSET ?`
+        ).bind(authorName, PAGE_SIZE+1, offset).all<Article>();
+        hasMore = (result.results||[]).length > PAGE_SIZE;
+        articles = (result.results || []).slice(0, PAGE_SIZE);
 
         // Fallback: punctuation/spacing differences in the stored name
         // (e.g. extra spaces) — compare slugified names in code.
@@ -66,11 +76,11 @@ async function getAuthorData(rawSlug: string): Promise<{ author: Author | null; 
                  FROM articles
                  WHERE status = 'published'
                  ORDER BY published_at DESC
-                 LIMIT 300`
+                 LIMIT 100`
             ).all<any>();
             articles = (recent.results || []).filter(
                 (a: any) => normalizeSlug(a.author_name || '') === slug
-            ).slice(0, 30);
+            ).slice(offset, offset+PAGE_SIZE+1); hasMore = articles.length>PAGE_SIZE; articles=articles.slice(0,PAGE_SIZE);
         }
 
         // Optional author profile record, if an authors table exists.
@@ -87,7 +97,7 @@ async function getAuthorData(rawSlug: string): Promise<{ author: Author | null; 
         console.error('Error loading author page data:', err);
     }
 
-    return { author, articles };
+    return { author, articles, hasMore };
 }
 
 export async function generateMetadata({ params }: AuthorPageProps): Promise<Metadata> {
@@ -96,7 +106,7 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
     const canonicalUrl = getAuthorUrl(resolvedParams.slug);
 
     return {
-        title: `${authorName} - Journalist & Author | ${siteConfig.name}`,
+        title: { absolute: `${authorName} | ${siteConfig.name}` },
         description: `Read all news articles, reports, and political analysis authored by ${authorName} on ${siteConfig.name}.`,
         alternates: {
             canonical: canonicalUrl,
@@ -104,10 +114,12 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
     };
 }
 
-export default async function AuthorPage({ params }: AuthorPageProps) {
+export default async function AuthorPage({ params, searchParams }: AuthorPageProps) {
     const resolvedParams = await params;
-    const { author, articles } = await getAuthorData(resolvedParams.slug);
-    if (!author && articles.length === 0) {
+    const sp = searchParams ? await searchParams : {};
+    const page = Math.max(1, parseInt(sp.page || '1', 10) || 1);
+    const { author, articles, hasMore } = await getAuthorData(resolvedParams.slug, page);
+    if (!author && articles.length === 0 && page===1 && !PEN_NAMES[normalizeSlug(resolvedParams.slug)]) {
         notFound();
     }
     const authorName = author?.name || (articles[0] as any)?.author_name || formatAuthorName(resolvedParams.slug);
@@ -126,7 +138,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
         '@type': 'Person',
         name: authorName,
         url: `${siteConfig.url.replace(/\/+$/, '')}${authorUrl}`,
-        jobTitle: author?.role || `Staff Writer & Journalist at ${siteConfig.name}`,
+        jobTitle: author?.role || PEN_NAMES[normalizeSlug(resolvedParams.slug)]?.role || `Staff Writer at ${siteConfig.name}`,
         worksFor: { '@type': 'NewsMediaOrganization', name: siteConfig.name, url: siteConfig.url },
     };
 
@@ -159,10 +171,10 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
                     <div className="space-y-2 text-center sm:text-left">
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">{authorName}</h1>
                         <p className="text-red-600 font-semibold text-sm">
-                            {author?.role || `Staff Writer & Journalist at ${siteConfig.name}`}
+                            {author?.role || PEN_NAMES[normalizeSlug(resolvedParams.slug)]?.role || `Staff Writer at ${siteConfig.name}`}
                         </p>
                         <p className="text-gray-600 text-sm leading-relaxed max-w-2xl">
-                            {author?.bio || `${authorName} contributes in-depth news coverage, factual reports, and timely analysis across national and global events for ${siteConfig.name}.`}
+                            {author?.bio || PEN_NAMES[normalizeSlug(resolvedParams.slug)]?.bio || `${authorName} writes for ${siteConfig.name}.`}
                         </p>
                     </div>
                 </div>
@@ -225,6 +237,10 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
                             })}
                         </div>
                     )}
+                    <div className="flex justify-center gap-3 pt-2">
+                        {page>1 && <Link prefetch={false} href={`${authorUrl}?page=${page-1}`} className="px-5 py-2.5 border border-gray-300 rounded-full text-sm font-bold hover:bg-gray-50">← Previous</Link>}
+                        {hasMore && <Link prefetch={false} href={`${authorUrl}?page=${page+1}`} className="px-5 py-2.5 bg-[#cc0000] text-white rounded-full text-sm font-bold hover:bg-red-800">See More</Link>}
+                    </div>
                 </div>
             </main>
         </>
