@@ -72,9 +72,8 @@ export default function Footer() {
                 <div className="flex items-center gap-6">
                     <a href="mailto:editorial@usanewsflow.com" className="hover:text-white transition">✉ editorial@usanewsflow.com</a><br/><a href="mailto:advertising@usanewsflow.com" className="hover:text-white transition">✉ advertising@usanewsflow.com</a>
                     <a href="tel:+14692466072" className="hover:text-white transition">📞 +1 469-246-6072</a>
-                    <a href="https://www.facebook.com/usanewsflow888" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Facebook Page</a>
                 </div>
-                <div>© 2026 USA News Flow. All Rights Reserved.</div>
+                <div>© 2026–2027 USA News Flow. All Rights Reserved.</div>
                 <div className="flex items-center gap-4">
                     <span>Made with ❤️ for readers in the U.S. and beyond.</span>
                     <button onClick={scrollToTop} className="p-2 bg-gray-800 hover:bg-news-red text-white rounded transition" aria-label="Scroll to top"><ArrowUp size={14} /></button>
