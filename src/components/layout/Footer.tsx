@@ -75,7 +75,7 @@ export default function Footer() {
                 </div>
                 <div>© 2026–2027 USA News Flow. All Rights Reserved.</div>
                 <div className="flex items-center gap-4">
-                    <span>Made with ❤️ for readers in the U.S. and beyond.</span>
+                    <span>USA Trusted News Flow</span>
                     <button onClick={scrollToTop} className="p-2 bg-gray-800 hover:bg-news-red text-white rounded transition" aria-label="Scroll to top"><ArrowUp size={14} /></button>
                 </div>
             </div>
