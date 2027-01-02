@@ -69,7 +69,7 @@ export default function Footer() {
                 </div>
             </div>
             <div className="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
-                <div className="flex items-center gap-6">
+                <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-6 text-center">
                     <a href="mailto:editorial@usanewsflow.com" className="hover:text-white transition">✉ editorial@usanewsflow.com</a><br/><a href="mailto:advertising@usanewsflow.com" className="hover:text-white transition">✉ advertising@usanewsflow.com</a>
                     <a href="tel:+14692466072" className="hover:text-white transition">📞 +1 469-246-6072</a>
                 </div>
