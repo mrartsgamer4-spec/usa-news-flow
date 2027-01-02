@@ -19,7 +19,7 @@ export function AdSenseScript() {
     return (
         <Script
             async
-            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9525301204205101"
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8468959729579486"
             crossOrigin="anonymous"
             strategy="afterInteractive"
         />

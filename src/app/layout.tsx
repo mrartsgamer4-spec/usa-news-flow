@@ -86,7 +86,7 @@ export default function RootLayout({
                 <link rel="apple-touch-icon" href="/icon.png?v=3" />
 
                 {/* Google AdSense Meta Tag for Instant Verification */}
-                <meta name="google-adsense-account" content="ca-pub-9525301204205101" />
+                <meta name="google-adsense-account" content="ca-pub-8468959729579486" />
 
                 {/* Google AdSense Script — loads via AdSenseScript component in
                     <body> below, which skips admin pages (/admin/*) so Auto Ads
